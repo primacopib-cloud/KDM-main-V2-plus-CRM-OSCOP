@@ -45,6 +45,23 @@ async def require_admin(user: dict = Depends(get_current_user)) -> dict:
         raise HTTPException(status_code=403, detail="Accès admin requis")
     return user
 
+
+ADMIN_ROLE_NAMES = ["oscop_super_admin", "kdm_b2b_admin", "admin", "SUPER_ADMIN", "ADMIN"]
+
+
+def is_admin_user(user: dict) -> bool:
+    role = user.get("role") or user.get("user_role") or user.get("role_v2")
+    return bool(user.get("is_admin")) or role in ADMIN_ROLE_NAMES
+
+
+def require_roles(*roles: str):
+    """Cloisonnement des espaces : endpoint réservé aux rôles donnés (admins toujours autorisés)."""
+    async def _dep(user: dict = Depends(get_current_user)) -> dict:
+        if is_admin_user(user) or user.get("role") in roles:
+            return user
+        raise HTTPException(status_code=403, detail="Cet espace est réservé — vous avez été redirigé vers le vôtre.")
+    return _dep
+
 async def get_or_create_wallet(user_id: str) -> dict:
     wallet = await db.lolodrive_wallets.find_one({"user_id": user_id})
     if wallet:

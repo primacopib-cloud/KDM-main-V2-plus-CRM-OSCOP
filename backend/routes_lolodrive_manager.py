@@ -7,7 +7,7 @@ from typing import Optional, List, Dict, Any
 from datetime import datetime, timedelta
 import logging
 
-from lolodrive_helpers import get_current_user, require_admin
+from lolodrive_helpers import get_current_user, require_admin, require_roles
 from lolodrive_models import OrderStatus
 
 logger = logging.getLogger(__name__)
@@ -25,7 +25,7 @@ def set_lolodrive_manager_database(database):
 # =======================
 
 @lolodrive_manager_router.get("/manager/pro-status")
-async def manager_pro_status(user: dict = Depends(get_current_user)):
+async def manager_pro_status(user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Statut de l'abonnement Acheteur Pro du gérant (règle métier obligatoire)."""
     if user.get("role") == "OPERATEUR_POS":
         return {"pro_active": True, "org_name": None, "operator_exempt": True}
@@ -42,7 +42,7 @@ async def manager_pro_status(user: dict = Depends(get_current_user)):
 
 
 @lolodrive_manager_router.get("/manager/my-point")
-async def manager_my_point(user: dict = Depends(get_current_user)):
+async def manager_my_point(user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Retourne le LOLO POINT du gérant connecté (via manager_user_id)."""
     point = await db.lolodrive_points.find_one({"manager_user_id": user["id"]}, {"_id": 0})
     if not point:
@@ -63,7 +63,7 @@ def _date_closed(date_str: str, weekday: int, days: List[int], closed: List[str]
 
 
 @lolodrive_manager_router.put("/manager/my-point/calendar")
-async def manager_update_calendar(body: RelayCalendarBody, user: dict = Depends(get_current_user)):
+async def manager_update_calendar(body: RelayCalendarBody, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Le gérant programme jours de retrait/livraison, fermetures exceptionnelles et capacité par créneau."""
     for days in (body.pickup_days, body.delivery_days):
         if any(d < 0 or d > 6 for d in days):
@@ -151,7 +151,7 @@ async def _notify_calendar_change(point: dict, new_pickup_days: List[int], new_c
 
 
 @lolodrive_manager_router.post("/manager/my-point/photo")
-async def upload_my_point_photo(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+async def upload_my_point_photo(file: UploadFile = File(...), user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Le gérant téléverse la photo de devanture de son relais (jpg/png/webp, 4 Mo max)."""
     point = await db.lolodrive_points.find_one({"manager_user_id": user["id"]})
     if not point:
@@ -170,7 +170,7 @@ async def upload_my_point_photo(file: UploadFile = File(...), user: dict = Depen
 
 
 @lolodrive_manager_router.get("/manager/my-orders")
-async def manager_my_orders(order_status: Optional[str] = None, user: dict = Depends(get_current_user)):
+async def manager_my_orders(order_status: Optional[str] = None, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     point = await db.lolodrive_points.find_one({"manager_user_id": user["id"]}, {"_id": 0})
     if not point:
         raise HTTPException(status_code=404, detail="Aucun Lolo Point assigné")
@@ -182,7 +182,7 @@ async def manager_my_orders(order_status: Optional[str] = None, user: dict = Dep
 
 
 @lolodrive_manager_router.get("/manager/planning")
-async def manager_planning(week_start: Optional[str] = None, user: dict = Depends(get_current_user)):
+async def manager_planning(week_start: Optional[str] = None, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Planning hebdomadaire du relais : commandes actives agrégées par jour et créneau."""
     from datetime import timezone
     from routes_lolodrive_taxonomy import get_fees_config_doc
@@ -286,7 +286,7 @@ async def manager_planning(week_start: Optional[str] = None, user: dict = Depend
 
 
 @lolodrive_manager_router.get("/manager/affluence")
-async def manager_affluence(days: int = 90, user: dict = Depends(get_current_user)):
+async def manager_affluence(days: int = 90, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Heatmap d'affluence : commandes servies par jour de semaine × créneau sur N jours."""
     from datetime import timezone
     from routes_lolodrive_taxonomy import get_fees_config_doc
@@ -342,7 +342,7 @@ class RemindResult(BaseModel):
 
 
 @lolodrive_manager_router.post("/manager/orders/{order_id}/retry-ready-sms")
-async def manager_retry_ready_sms(order_id: str, user: dict = Depends(get_current_user)):
+async def manager_retry_ready_sms(order_id: str, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Ré-envoie le SMS « commande prête » quand le client a enfin un numéro valide."""
     from datetime import timezone
     point = await db.lolodrive_points.find_one({"manager_user_id": user["id"]}, {"_id": 0})
@@ -382,7 +382,7 @@ async def manager_retry_ready_sms(order_id: str, user: dict = Depends(get_curren
 
 
 @lolodrive_manager_router.post("/manager/orders/{order_id}/sms-followup-done")
-async def manager_sms_followup_done(order_id: str, user: dict = Depends(get_current_user)):
+async def manager_sms_followup_done(order_id: str, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Le gérant clôt le suivi manuel d'un SMS « prête » non parti (client appelé)."""
     from datetime import timezone
     point = await db.lolodrive_points.find_one({"manager_user_id": user["id"]}, {"_id": 0, "id": 1})
@@ -401,7 +401,7 @@ async def manager_sms_followup_done(order_id: str, user: dict = Depends(get_curr
 
 
 @lolodrive_manager_router.post("/manager/orders/{order_id}/remind")
-async def manager_remind_order(order_id: str, user: dict = Depends(get_current_user)):
+async def manager_remind_order(order_id: str, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Relance le client d'une commande prête non retirée (SMS Brevo, fallback email)."""
     from datetime import timezone
     point = await db.lolodrive_points.find_one({"manager_user_id": user["id"]}, {"_id": 0})
@@ -456,7 +456,7 @@ async def manager_remind_order(order_id: str, user: dict = Depends(get_current_u
 
 
 @lolodrive_manager_router.get("/manager/my-payout-preview")
-async def manager_my_payout_preview(user: dict = Depends(get_current_user)):
+async def manager_my_payout_preview(user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     point = await db.lolodrive_points.find_one({"manager_user_id": user["id"]}, {"_id": 0})
     if not point:
         raise HTTPException(status_code=404, detail="Aucun Lolo Point assigné")
@@ -467,7 +467,7 @@ async def manager_my_payout_preview(user: dict = Depends(get_current_user)):
 
 
 @lolodrive_manager_router.get("/manager/my-timeseries")
-async def manager_my_timeseries(days: int = 30, user: dict = Depends(get_current_user)):
+async def manager_my_timeseries(days: int = 30, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Série temporelle quotidienne du Lolo Point du gérant : commandes + CA + retraits."""
     point = await db.lolodrive_points.find_one({"manager_user_id": user["id"]}, {"_id": 0})
     if not point:
@@ -506,7 +506,7 @@ async def manager_my_timeseries(days: int = 30, user: dict = Depends(get_current
 
 
 @lolodrive_manager_router.get("/manager/network-ranking")
-async def manager_network_ranking(days: int = 30, user: dict = Depends(get_current_user)):
+async def manager_network_ranking(days: int = 30, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Classement de tous les Lolo Points actifs par chiffre d'affaires sur N jours, et rang du gérant connecté."""
     days = max(7, min(days, 90))
     to_date = datetime.utcnow()

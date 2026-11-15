@@ -12,7 +12,7 @@ from lolodrive_models import (
     CatalogType, FulfillmentType, OrderStatus, EventType, StatusUpdate,
 )
 from lolodrive_helpers import (
-    get_current_user, require_admin, get_or_create_wallet, is_pass_active,
+    get_current_user, require_admin, require_roles, get_or_create_wallet, is_pass_active,
     cents_to_uc, logistics_config, quote_cart, ensure_customer, emit_crm_event,
 )
 
@@ -40,7 +40,7 @@ async def get_delivery_zones():
     return {"zones": zones}
 
 @lolodrive_pos_router.get("/pos/orders")
-async def pos_orders(status_filter: Optional[OrderStatus] = Query(None, alias="status"), lolo_point_code: Optional[str] = None, territory: Optional[str] = None, user: dict = Depends(get_current_user)):
+async def pos_orders(status_filter: Optional[OrderStatus] = Query(None, alias="status"), lolo_point_code: Optional[str] = None, territory: Optional[str] = None, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     query: Dict[str, Any] = {}
     # Compte affilié à un relais (gérant ou opérateur) → uniquement les commandes de SON relais
     affiliated = await db.lolodrive_points.find_one({"manager_user_id": user["id"]}, {"_id": 0, "id": 1})
@@ -88,7 +88,7 @@ async def _apply_drive_stock(order_id: str):
 
 
 @lolodrive_pos_router.get("/pos/orders/{order_id}/detail")
-async def pos_order_detail(order_id: str, user: dict = Depends(get_current_user)):
+async def pos_order_detail(order_id: str, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Détail complet d'une commande pour la fenêtre de préparation (articles, client, créneau)."""
     order = await db.lolodrive_orders.find_one({"id": order_id}, {"_id": 0})
     if not order:
@@ -176,7 +176,7 @@ async def _credit_quiet_slot_bonus(order_id: str):
 
 
 @lolodrive_pos_router.post("/pos/orders/{order_id}/status")
-async def pos_update_order_status(order_id: str, request: StatusUpdate, user: dict = Depends(get_current_user)):
+async def pos_update_order_status(order_id: str, request: StatusUpdate, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     now = datetime.utcnow()
     extra = {"updated_at": now}
     existing = await db.lolodrive_orders.find_one({"id": order_id}, {"_id": 0, "status": 1, "pickup_token": 1})
@@ -282,7 +282,7 @@ async def pos_update_order_status(order_id: str, request: StatusUpdate, user: di
     return {"ok": True, "order_id": order_id, "status": request.status.value}
 
 @lolodrive_pos_router.post("/pos/orders/{order_id}/remind")
-async def pos_remind_pickup(order_id: str, user: dict = Depends(get_current_user)):
+async def pos_remind_pickup(order_id: str, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Relance manuelle SMS d'une commande prête non retirée."""
     order = await db.lolodrive_orders.find_one({"id": order_id}, {"_id": 0})
     if not order:
@@ -311,7 +311,7 @@ async def pos_remind_pickup(order_id: str, user: dict = Depends(get_current_user
 
 
 @lolodrive_pos_router.post("/pos/orders/{order_id}/scan")
-async def pos_scan(order_id: str, user: dict = Depends(get_current_user)):
+async def pos_scan(order_id: str, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     # QR passe-relais : la valeur scannée peut être un token à usage unique « pickup:<hex> »
     if order_id.startswith("pickup:"):
         order = await db.lolodrive_orders.find_one({"pickup_token": order_id[7:]})
@@ -342,7 +342,7 @@ async def pos_scan(order_id: str, user: dict = Depends(get_current_user)):
 
 
 @lolodrive_pos_router.post("/pos/orders/{order_id}/cancel")
-async def pos_cancel_order(order_id: str, payload: dict, user: dict = Depends(get_current_user)):
+async def pos_cancel_order(order_id: str, payload: dict, user: dict = Depends(require_roles("GERANT_LOLO_POINT", "OPERATEUR_POS"))):
     """Annulation / signalement d'un problème par l'opérateur POS.
     payload = {"reason": "...", "refund_uc": bool}. Si refund_uc=True et commande payée en UC, recrédite le wallet.
     """

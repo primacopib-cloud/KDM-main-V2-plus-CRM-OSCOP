@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import { recordVisit } from "./utils/backStack";
 import { authAPI } from "./services/api";
-import { getMySpace } from "./components/navbar/navItems";
+import { getMySpace, isAdminUser, SPACE_BY_ROLE } from "./components/navbar/navItems";
+import { API, getAuthHeaders } from "./services/http";
 
 // Pages
 import LandingPage from "./pages/LandingPage";
@@ -13,6 +14,64 @@ const RedirectInscription = () => <Navigate to={{ pathname: '/adhesion-vendeur',
 // Guard : les espaces privés redirigent les visiteurs vers la connexion
 const RequireMember = ({ children, admin = false }) =>
   (localStorage.getItem('user') ? children : <Navigate to={admin ? '/admin/connexion' : '/connexion'} replace />);
+
+// Cloisonnement des espaces : un compte n'accède qu'aux espaces autorisés par son rôle
+// (redirection silencieuse vers son espace ; les admins gardent l'accès complet de pilotage).
+const SPACE_GUARDS = [
+  { prefix: ['/superadmin', '/super-admin', '/admin', '/admin-v2', '/crm', '/crm-partenaires',
+    '/reporting-impact', '/reporting-ess', '/lolodrive'],
+    except: ['/admin/connexion'], login: '/admin/connexion',
+    allow: (u) => isAdminUser(u) },
+  { prefix: ['/espace-vendeur', '/vendor'], needsAccess: true,
+    allow: (u, sa) => u?.role === 'vendor' || Boolean(u?.vendor_id) || Boolean(sa?.has_vendor_pro) },
+  { prefix: ['/espace-acheteur', '/buyer', '/mon-espace'], needsAccess: true,
+    allow: (u, sa) => (sa ? Boolean(sa.has_buyer_pro) : true) || !SPACE_BY_ROLE[u?.role] },
+  { prefix: ['/espace-pass'], allow: (u) => u?.role === 'TITULAIRE_PASS' },
+  { prefix: ['/espace-detaillant'], allow: (u) => u?.role === 'DETAILLANT' },
+  { prefix: ['/gerant', '/lolo-point/dashboard'], allow: (u) => u?.role === 'GERANT_LOLO_POINT' },
+  { prefix: ['/pos', '/pos-lolodrive'], allow: (u) => ['OPERATEUR_POS', 'GERANT_LOLO_POINT'].includes(u?.role) },
+  { prefix: ['/espace-investisseur'], allow: (u) => Boolean(u?.is_investor) },
+  { prefix: ['/espace-cooper'], allow: (u) => u?.role === 'COOPER' },
+  { prefix: ['/espace-expert'], allow: (u) => u?.role === 'EXPERT' },
+];
+
+const readStoredUser = () => {
+  try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
+};
+
+const SpaceGate = ({ children }) => {
+  const { pathname } = useLocation();
+  const user = readStoredUser();
+  const rule = SPACE_GUARDS.find((r) =>
+    !r.except?.includes(pathname) && r.prefix.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
+  const cacheKey = user?.id ? `space_access_${user.id}` : null;
+  const [access, setAccess] = useState(() => {
+    if (!cacheKey) return null;
+    try { return JSON.parse(sessionStorage.getItem(cacheKey) || 'null'); } catch { return null; }
+  });
+
+  useEffect(() => {
+    if (!rule?.needsAccess || !user || isAdminUser(user) || access !== null || !cacheKey) return;
+    let alive = true;
+    fetch(`${API}/member/space-access`, { credentials: 'include', headers: getAuthHeaders() })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => {
+        if (!alive) return;
+        sessionStorage.setItem(cacheKey, JSON.stringify(d));
+        setAccess(d);
+      })
+      .catch(() => { if (alive) setAccess({}); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  if (!rule) return children;
+  if (!user) return <Navigate to={rule.login || '/connexion'} replace />;
+  if (isAdminUser(user)) return children;
+  if (rule.needsAccess && access === null) return null; // vérification silencieuse des droits
+  if (!rule.allow(user, access)) return <Navigate to={getMySpace(user)} replace />;
+  return children;
+};
 import OffersPage from "./pages/OffersPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
@@ -161,6 +220,7 @@ function App() {
       <BrowserRouter>
         <ScrollToHash />
         <BackButton />
+        <SpaceGate>
         <Routes>
           <Route path="/" element={isCustomDomain ? <TenantPage domainMode /> : <LandingPage />} />
           <Route path="/offres" element={<OffersPage />} />
@@ -308,6 +368,7 @@ function App() {
           <Route path="/paiement/retour" element={<PaymentReturnPage />} />
           <Route path="/paiement/annule" element={<PaymentReturnPage />} />
         </Routes>
+        </SpaceGate>
         <WhatsAppSupport />
         <AiGuideWidget />
         <LanguagePrefSync />

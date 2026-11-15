@@ -16,7 +16,7 @@ export const SPACE_BY_ROLE = {
 };
 
 export const isAdminUser = (user) =>
-  Boolean(user?.is_admin || ['admin', 'ADMIN', 'SUPER_ADMIN'].includes(user?.role) || user?.email?.includes('admin'));
+  Boolean(user?.is_admin || ['admin', 'ADMIN', 'SUPER_ADMIN', 'oscop_super_admin', 'kdm_b2b_admin', 'oscop_compliance_admin'].includes(user?.role) || user?.email?.includes('admin'));
 
 export const getMySpace = (user) =>
   (isAdminUser(user) ? '/superadmin' : SPACE_BY_ROLE[user?.role] || '/espace-acheteur');

@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-from lolodrive_helpers import get_current_user, require_admin
+from lolodrive_helpers import get_current_user, require_admin, require_roles
 
 logger = logging.getLogger(__name__)
 detaillant_router = APIRouter(prefix="/api/detaillant", tags=["detaillant"])
@@ -75,7 +75,7 @@ async def detaillant_register(body: RegisterBody):
 
 
 @detaillant_router.get("/profile")
-async def detaillant_profile(user: dict = Depends(get_current_user)):
+async def detaillant_profile(user: dict = Depends(require_roles("DETAILLANT"))):
     prof = await db.detaillant_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
     if not prof:
         raise HTTPException(status_code=404, detail="Profil détaillant introuvable")
@@ -97,7 +97,7 @@ async def detaillant_profile(user: dict = Depends(get_current_user)):
 
 
 @detaillant_router.put("/profile")
-async def detaillant_update_profile(body: ProfileBody, user: dict = Depends(get_current_user)):
+async def detaillant_update_profile(body: ProfileBody, user: dict = Depends(require_roles("DETAILLANT"))):
     updates = {**body.dict(), "updated_at": _now().isoformat()}
     # Géocodage best-effort (Nominatim) pour situer le POP'S sur la carte monde
     if body.locality:
@@ -283,7 +283,7 @@ async def pops_shop_share(detaillant_user_id: str):
 
 
 @detaillant_router.get("/weekly-recaps")
-async def detaillant_my_weekly_recaps(user: dict = Depends(get_current_user)):
+async def detaillant_my_weekly_recaps(user: dict = Depends(require_roles("DETAILLANT"))):
     """Historique des récaps hebdo du POP'S, semaine par semaine."""
     recaps = await db.detaillant_weekly_recaps.find(
         {"user_id": user["id"]}, {"_id": 0}).sort("week_key", -1).limit(26).to_list(26)
@@ -291,7 +291,7 @@ async def detaillant_my_weekly_recaps(user: dict = Depends(get_current_user)):
 
 
 @detaillant_router.get("/followers/stats")
-async def detaillant_followers_stats(user: dict = Depends(get_current_user)):
+async def detaillant_followers_stats(user: dict = Depends(require_roles("DETAILLANT"))):
     """Communauté du POP'S : total de followers + évolution mensuelle."""
     total = await db.detaillant_followers.count_documents({"detaillant_user_id": user["id"]})
     monthly = []
@@ -304,7 +304,7 @@ async def detaillant_followers_stats(user: dict = Depends(get_current_user)):
 
 
 @detaillant_router.get("/reviews")
-async def detaillant_my_reviews(user: dict = Depends(get_current_user)):
+async def detaillant_my_reviews(user: dict = Depends(require_roles("DETAILLANT"))):
     reviews = await db.detaillant_shop_reviews.find(
         {"detaillant_user_id": user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(100)
     return {"reviews": reviews}
@@ -315,7 +315,7 @@ class ReplyBody(BaseModel):
 
 
 @detaillant_router.post("/reviews/{review_id}/reply")
-async def detaillant_reply_review(review_id: str, body: ReplyBody, user: dict = Depends(get_current_user)):
+async def detaillant_reply_review(review_id: str, body: ReplyBody, user: dict = Depends(require_roles("DETAILLANT"))):
     """Réponse publique du POP'S à un avis reçu."""
     if len(body.reply.strip()) < 2:
         raise HTTPException(status_code=400, detail="Réponse trop courte")
@@ -332,7 +332,7 @@ class CheckoutBody(BaseModel):
 
 
 @detaillant_router.post("/subscription/checkout")
-async def detaillant_checkout(body: CheckoutBody, user: dict = Depends(get_current_user)):
+async def detaillant_checkout(body: CheckoutBody, user: dict = Depends(require_roles("DETAILLANT"))):
     from routes_cpc import _stripe_key
     existing = await db.detaillant_subscriptions.find_one(
         {"user_id": user["id"], "status": "ACTIVE"}, {"_id": 0, "valid_until": 1})
@@ -376,7 +376,7 @@ class CreditsCheckoutBody(BaseModel):
 
 
 @detaillant_router.post("/credits/checkout")
-async def detaillant_credits_checkout(body: CreditsCheckoutBody, user: dict = Depends(get_current_user)):
+async def detaillant_credits_checkout(body: CreditsCheckoutBody, user: dict = Depends(require_roles("DETAILLANT"))):
     from routes_cpc import _stripe_key
     credits = CREDIT_PACKS.get(body.pack)
     if not credits:
@@ -402,7 +402,7 @@ async def detaillant_credits_checkout(body: CreditsCheckoutBody, user: dict = De
 
 
 @detaillant_router.post("/credits/activate")
-async def detaillant_credits_activate(body: ActivateBody, user: dict = Depends(get_current_user)):
+async def detaillant_credits_activate(body: ActivateBody, user: dict = Depends(require_roles("DETAILLANT"))):
     from routes_cpc import _stripe_key
     topup = await db.detaillant_credit_topups.find_one(
         {"stripe_session_id": body.session_id, "user_id": user["id"]}, {"_id": 0})
@@ -456,7 +456,7 @@ async def _send_pops_welcome_email(user_id: str):
 
 
 @detaillant_router.post("/subscription/activate")
-async def detaillant_activate(body: ActivateBody, user: dict = Depends(get_current_user)):
+async def detaillant_activate(body: ActivateBody, user: dict = Depends(require_roles("DETAILLANT"))):
     from routes_cpc import _stripe_key
     sub = await db.detaillant_subscriptions.find_one(
         {"stripe_session_id": body.session_id, "user_id": user["id"]}, {"_id": 0})
@@ -523,7 +523,7 @@ class OfferBody(BaseModel):
 
 
 @detaillant_router.post("/photos")
-async def detaillant_upload_photo(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+async def detaillant_upload_photo(file: UploadFile = File(...), user: dict = Depends(require_roles("DETAILLANT"))):
     """Téléverse une photo de lot (PNG/JPEG/WebP, 5 Mo max) et renvoie son URL."""
     if file.content_type not in ("image/png", "image/jpeg", "image/webp"):
         raise HTTPException(status_code=400, detail="Format accepté : PNG, JPEG ou WebP")
@@ -537,7 +537,7 @@ async def detaillant_upload_photo(file: UploadFile = File(...), user: dict = Dep
 
 
 @detaillant_router.get("/catalog")
-async def detaillant_catalog(user: dict = Depends(get_current_user)):
+async def detaillant_catalog(user: dict = Depends(require_roles("DETAILLANT"))):
     products = await db.lolodrive_products.find(
         {"detaillant_active": {"$ne": False}},
         {"_id": 0, "sku": 1, "name": 1, "category": 1, "brand": 1, "brand_logo": 1, "image_url": 1, "perishable": 1, "food_info": 1}).sort("name", 1).to_list(300)
@@ -545,7 +545,7 @@ async def detaillant_catalog(user: dict = Depends(get_current_user)):
 
 
 @detaillant_router.get("/offers/{offer_id}/label.pdf")
-async def detaillant_offer_label(offer_id: str, user: dict = Depends(get_current_user)):
+async def detaillant_offer_label(offer_id: str, user: dict = Depends(require_roles("DETAILLANT"))):
     """Étiquette PDF du lot (composition, allergènes, prix) à afficher en magasin POP'S."""
     q = {"id": offer_id}
     if user.get("role") not in ("ADMIN", "SUPER_ADMIN") and not user.get("is_admin"):
@@ -574,7 +574,7 @@ async def detaillant_catalog_public():
 
 
 @detaillant_router.post("/offers/{offer_id}/cancel")
-async def detaillant_cancel_offer(offer_id: str, user: dict = Depends(get_current_user)):
+async def detaillant_cancel_offer(offer_id: str, user: dict = Depends(require_roles("DETAILLANT"))):
     """Annulation d'une offre PENDING : autorisée uniquement après 30 jours d'attente (règle J+30)."""
     offer = await db.detaillant_offers.find_one({"id": offer_id, "user_id": user["id"]}, {"_id": 0})
     if not offer:
@@ -602,7 +602,7 @@ async def detaillant_cancel_offer(offer_id: str, user: dict = Depends(get_curren
 
 
 @detaillant_router.post("/offers/{offer_id}/save-template")
-async def detaillant_save_template(offer_id: str, user: dict = Depends(get_current_user)):
+async def detaillant_save_template(offer_id: str, user: dict = Depends(require_roles("DETAILLANT"))):
     """Enregistre un combo validé comme modèle réutilisable (redépôt en 1 clic)."""
     offer = await db.detaillant_offers.find_one({"id": offer_id, "user_id": user["id"]}, {"_id": 0})
     if not offer:
@@ -625,14 +625,14 @@ async def detaillant_save_template(offer_id: str, user: dict = Depends(get_curre
 
 
 @detaillant_router.get("/templates")
-async def detaillant_templates(user: dict = Depends(get_current_user)):
+async def detaillant_templates(user: dict = Depends(require_roles("DETAILLANT"))):
     items = await db.detaillant_offer_templates.find(
         {"user_id": user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(10)
     return {"templates": items}
 
 
 @detaillant_router.delete("/templates/{template_id}")
-async def detaillant_delete_template(template_id: str, user: dict = Depends(get_current_user)):
+async def detaillant_delete_template(template_id: str, user: dict = Depends(require_roles("DETAILLANT"))):
     r = await db.detaillant_offer_templates.delete_one({"id": template_id, "user_id": user["id"]})
     if not r.deleted_count:
         raise HTTPException(status_code=404, detail="Modèle introuvable")
@@ -644,13 +644,13 @@ class DraftBody(BaseModel):
 
 
 @detaillant_router.get("/offer-draft")
-async def detaillant_get_draft(user: dict = Depends(get_current_user)):
+async def detaillant_get_draft(user: dict = Depends(require_roles("DETAILLANT"))):
     d = await db.detaillant_offer_drafts.find_one({"user_id": user["id"]}, {"_id": 0})
     return d or {"draft": None, "updated_at": None}
 
 
 @detaillant_router.put("/offer-draft")
-async def detaillant_put_draft(body: DraftBody, user: dict = Depends(get_current_user)):
+async def detaillant_put_draft(body: DraftBody, user: dict = Depends(require_roles("DETAILLANT"))):
     now = _now().isoformat()
     await db.detaillant_offer_drafts.update_one(
         {"user_id": user["id"]},
@@ -659,13 +659,13 @@ async def detaillant_put_draft(body: DraftBody, user: dict = Depends(get_current
 
 
 @detaillant_router.delete("/offer-draft")
-async def detaillant_delete_draft(user: dict = Depends(get_current_user)):
+async def detaillant_delete_draft(user: dict = Depends(require_roles("DETAILLANT"))):
     await db.detaillant_offer_drafts.delete_many({"user_id": user["id"]})
     return {"ok": True}
 
 
 @detaillant_router.get("/offers")
-async def detaillant_my_offers(user: dict = Depends(get_current_user)):
+async def detaillant_my_offers(user: dict = Depends(require_roles("DETAILLANT"))):
     offers = await db.detaillant_offers.find(
         {"user_id": user["id"]}, {"_id": 0}).sort("created_at", -1).limit(100).to_list(100)
     return {"offers": offers}
@@ -674,7 +674,7 @@ async def detaillant_my_offers(user: dict = Depends(get_current_user)):
 # ---------- Convention cadre POP'S ----------
 
 @detaillant_router.get("/convention")
-async def get_convention(user: dict = Depends(get_current_user)):
+async def get_convention(user: dict = Depends(require_roles("DETAILLANT"))):
     from convention_cession import CONVENTION_VERSION, CONVENTION_PARTIES, CONVENTION_ARTICLES
     sig = await db.detaillant_conventions.find_one(
         {"user_id": user["id"]}, {"_id": 0, "signer_name": 1, "signed_at": 1, "version": 1})
@@ -689,7 +689,7 @@ class ConventionSignBody(BaseModel):
 
 
 @detaillant_router.post("/convention/sign")
-async def sign_convention(body: ConventionSignBody, user: dict = Depends(get_current_user)):
+async def sign_convention(body: ConventionSignBody, user: dict = Depends(require_roles("DETAILLANT"))):
     from convention_cession import CONVENTION_VERSION
     name = body.signer_name.strip()
     if len(name) < 3:
@@ -807,7 +807,7 @@ async def _check_photo_ai(photo_url: str, product_names: list) -> dict:
 
 
 @detaillant_router.post("/offers")
-async def detaillant_create_offer(body: OfferBody, user: dict = Depends(get_current_user)):
+async def detaillant_create_offer(body: OfferBody, user: dict = Depends(require_roles("DETAILLANT"))):
     await _require_active_sub(user["id"])
     if body.qty_lots < 1 or body.qty_lots > 50:
         raise HTTPException(status_code=400, detail="Quantité de lots : entre 1 et 50")
@@ -961,7 +961,7 @@ async def detaillant_create_offer(body: OfferBody, user: dict = Depends(get_curr
 
 
 @detaillant_router.get("/offers/{offer_id}/cession")
-async def get_cession(offer_id: str, user: dict = Depends(get_current_user)):
+async def get_cession(offer_id: str, user: dict = Depends(require_roles("DETAILLANT"))):
     c = await db.detaillant_cessions.find_one(
         {"offer_id": offer_id, "user_id": user["id"]}, {"_id": 0})
     if not c:
@@ -975,7 +975,7 @@ class CessionSignBody(BaseModel):
 
 
 @detaillant_router.post("/offers/{offer_id}/cession/sign")
-async def sign_cession(offer_id: str, body: CessionSignBody, user: dict = Depends(get_current_user)):
+async def sign_cession(offer_id: str, body: CessionSignBody, user: dict = Depends(require_roles("DETAILLANT"))):
     c = await db.detaillant_cessions.find_one(
         {"offer_id": offer_id, "user_id": user["id"]}, {"_id": 0, "declarations": 1})
     if not c:
@@ -1039,7 +1039,7 @@ async def _convention_pdf_bytes(user_id: str):
 
 
 @detaillant_router.get("/convention/pdf")
-async def convention_pdf(user: dict = Depends(get_current_user)):
+async def convention_pdf(user: dict = Depends(require_roles("DETAILLANT"))):
     from fastapi.responses import Response
     pdf, _sig = await _convention_pdf_bytes(user["id"])
     if not pdf:
@@ -1049,7 +1049,7 @@ async def convention_pdf(user: dict = Depends(get_current_user)):
 
 
 @detaillant_router.get("/offers/{offer_id}/cession/pdf")
-async def cession_pdf(offer_id: str, user: dict = Depends(get_current_user)):
+async def cession_pdf(offer_id: str, user: dict = Depends(require_roles("DETAILLANT"))):
     from fastapi.responses import Response
     c = await db.detaillant_cessions.find_one(
         {"offer_id": offer_id, "user_id": user["id"]}, {"_id": 0})
@@ -1150,7 +1150,7 @@ async def admin_cessions_registry(q: str = "", status: str = "", shop: str = "",
 
 
 @detaillant_router.get("/sales")
-async def detaillant_sales(user: dict = Depends(get_current_user)):
+async def detaillant_sales(user: dict = Depends(require_roles("DETAILLANT"))):
     """Résultats des lots du détaillant en salle : mises, gagnants, montants."""
     offer_ids = [o["id"] async for o in db.detaillant_offers.find({"user_id": user["id"]}, {"_id": 0, "id": 1})]
     sales = []
@@ -1178,7 +1178,7 @@ async def detaillant_sales(user: dict = Depends(get_current_user)):
 
 
 @detaillant_router.get("/settlements/statement.pdf")
-async def detaillant_settlement_statement(month: str, user: dict = Depends(get_current_user)):
+async def detaillant_settlement_statement(month: str, user: dict = Depends(require_roles("DETAILLANT"))):
     """Relevé mensuel PDF des règlements O'SCOP → POP'S (month=YYYY-MM)."""
     if len(month) != 7 or month[4] != "-":
         raise HTTPException(status_code=400, detail="Format attendu : YYYY-MM")
@@ -1209,7 +1209,7 @@ async def detaillant_settlement_statement(month: str, user: dict = Depends(get_c
 
 
 @detaillant_router.post("/sales/{reference}/relist")
-async def detaillant_relist(reference: str, user: dict = Depends(get_current_user)):
+async def detaillant_relist(reference: str, user: dict = Depends(require_roles("DETAILLANT"))):
     """Reprogramme en un clic un lot expiré, sans nouveau dépôt de crédits."""
     a = await db.auctions.find_one({"reference": reference, "source": "DETAILLANT"}, {"_id": 0})
     if not a:

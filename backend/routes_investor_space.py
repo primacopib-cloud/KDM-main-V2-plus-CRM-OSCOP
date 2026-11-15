@@ -254,6 +254,8 @@ async def notify_dataroom_investors(operation: dict, doc_number: str, doc_type: 
 @investor_router.get("/my-dataroom")
 async def my_dataroom(current_user: dict = Depends(get_current_user_v2)):
     """Data room en lecture pour l'investisseur retenu: docs DATAROOM + Bons d'Engagement de ses opérations."""
+    if not (current_user.get("is_investor") or current_user.get("is_admin")):
+        raise HTTPException(status_code=403, detail="Espace réservé aux investisseurs retenus")
     email = (current_user.get("email") or "").lower()
     accepted = await db.financing_interests.find(
         {"investor_email": email, "status": "ACCEPTED"}, {"_id": 0, "operation_id": 1}).to_list(100)
@@ -328,6 +330,8 @@ async def investor_document_pdf(doc_id: str, current_user: dict = Depends(get_cu
 
 @investor_router.get("/dashboard")
 async def investor_dashboard(current_user: dict = Depends(get_current_user_v2)):
+    if not (current_user.get("is_investor") or current_user.get("is_admin")):
+        raise HTTPException(status_code=403, detail="Espace réservé aux investisseurs retenus")
     email = (current_user.get("email") or "").lower()
     tranches = await db.logistics_financing_tranches.find(
         {"investor_email": email}, {"_id": 0}).sort("created_at", -1).to_list(100)
