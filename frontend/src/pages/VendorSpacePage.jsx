@@ -47,6 +47,7 @@ import { MessagesNavLink } from '../components/MessagesNavLink';
 import { useCreditSessionPoll } from '../components/vendor/useCreditSessionPoll';
 import { BrandLogos } from '../components/BrandLogos';
 import { CrossSpaceLink } from '../components/CrossSpaceLink';
+import { CmcLink } from '../components/navbar/CmcLink';
 import { NotificationsBell } from '../components/NotificationsBell';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
@@ -243,6 +244,7 @@ const VendorSpacePage = () => {
               <CrossSpaceLink to="/espace-acheteur" requireFlag="has_buyer_pro" testId="vendor-nav-buyer-link" className="px-3 py-1.5 text-xs text-white/55 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
                 {i18n.t('breadcrumb.espace_acheteur')}
               </CrossSpaceLink>
+              <CmcLink />
               <Link to="/catalogue" className="px-3 py-1.5 text-xs text-white/55 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
                 {i18n.t('nav.catalog')}
               </Link>
