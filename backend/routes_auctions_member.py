@@ -592,6 +592,16 @@ async def accept_price(auction_id: str, user_id: str = Depends(get_current_user_
     await send_winner_email({**a, "winner": winner})
     await notify_admin_win({**a, "winner": winner})
     await notify_detaillant_win({**a, "winner": winner})
+    try:
+        from cmc_sync import schedule_cmc_sale
+        ht = round(price_eur / 1.085, 2)
+        schedule_cmc_sale(invoice_ref=a.get("reference") or auction_id, amount_ht=ht,
+                          amount_tva=round(price_eur - ht, 2), amount_ttc=price_eur,
+                          payment_method="CREDITS_COOPACT",
+                          buyer={"email": user.get("email"), "name": winner["name"]},
+                          source="coopact_auction")
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Webhook CMC adjudication %s non déclenché: %s", auction_id, exc)
     return {"ok": True, "won": True, "price_eur": price_eur, "price_credits": price_credits}
 
 

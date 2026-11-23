@@ -465,6 +465,28 @@ async def admin_update_order_status(
     from order_sms import send_order_status_sms
     asyncio.create_task(send_order_status_sms(db, order_id, new_status.value))
 
+    # Webhook comptable CMC : vente validée (arrière-plan, non bloquant)
+    if new_status == OrderStatus.CONFIRMED:
+        try:
+            from cmc_sync import schedule_cmc_sale
+            buyer_user = await db.users.find_one(
+                {"id": updated.get("created_by_user_id")},
+                {"_id": 0, "email": 1, "contact_name": 1, "name": 1, "company_name": 1}) or {}
+            org = await db.organizations.find_one(
+                {"id": updated.get("org_id")}, {"_id": 0, "name": 1}) or {}
+            schedule_cmc_sale(
+                invoice_ref=updated.get("order_number") or order_id,
+                amount_ht=(updated.get("subtotal_ht_cents") or 0) / 100,
+                amount_tva=(updated.get("tax_cents") or 0) / 100,
+                amount_ttc=(updated.get("total_ttc_cents") or 0) / 100,
+                payment_method=updated.get("payment_method") or updated.get("payment_mode") or "non renseigné",
+                buyer={"email": buyer_user.get("email"),
+                       "name": buyer_user.get("contact_name") or buyer_user.get("name"),
+                       "company": buyer_user.get("company_name") or org.get("name")},
+                source="catalogue_v2")
+        except Exception as e:
+            logger.warning("Webhook CMC vente %s non déclenché: %s", order_id, e)
+
     # Rétention de garantie 5% sur facture (contrats d'engagement de volume)
     if new_status in (OrderStatus.INVOICED, OrderStatus.PAID):
         try:

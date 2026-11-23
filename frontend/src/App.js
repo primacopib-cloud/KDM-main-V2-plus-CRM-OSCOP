@@ -163,6 +163,7 @@ import AuctionLotPage from "./pages/AuctionLotPage";
 import CoopactBrandPage from "./pages/CoopactBrandPage";
 import PaymentReturnPage from "./pages/PaymentReturnPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
+import SsoCmcPage from "./pages/SsoCmcPage";
 import GoogleAuthReturnPage from "./pages/GoogleAuthReturnPage";
 import StripeReconciliationPage from "./pages/StripeReconciliationPage";
 import GedBridgeAdminPage from "./pages/GedBridgeAdminPage";
@@ -234,6 +235,7 @@ function App() {
           <Route path="/signature-partenariat" element={<PartnerSignPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          <Route path="/sso/cmc" element={<SsoCmcPage />} />
           <Route path="/auth/google/return" element={<GoogleAuthReturnPage />} />
           <Route path="/admin/stripe-reconciliation" element={<StripeReconciliationPage />} />
           <Route path="/admin/ged-bridge" element={<GedBridgeAdminPage />} />
