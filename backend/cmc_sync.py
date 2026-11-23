@@ -23,7 +23,9 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import RedirectResponse
 
 from auth import create_access_token, set_auth_cookie
+from core_deps import get_current_user
 from db import get_database
+from fastapi import Depends
 
 logger = logging.getLogger(__name__)
 cmc_router = APIRouter(prefix="/api", tags=["cmc-sync"])
@@ -127,6 +129,21 @@ async def notify_cmc_sale(*, invoice_ref: str, amount_ht: float, amount_tva: flo
         logger.warning("Webhook CMC vente %s échoué: %s", invoice_ref, exc)
     event["finished_at"] = datetime.now(timezone.utc).isoformat()
     await db.cmc_sync_events.insert_one(event)
+
+
+def _sign_sso_payload(payload: dict) -> str:
+    b64 = base64.urlsafe_b64encode(json.dumps(payload, ensure_ascii=False).encode()).decode().rstrip("=")
+    sig = hmac.new(_secret().encode(), b64.encode(), hashlib.sha256).hexdigest()
+    return f"{b64}.{sig}"
+
+
+@cmc_router.get("/sso/to-cmc")
+async def cmc_sso_to_cmc(user: dict = Depends(get_current_user)):
+    """Retour vers la CMC sans reconnexion : jeton signé du compte courant, 303 vers la CMC."""
+    token = _sign_sso_payload({
+        "email": user.get("email"), "name": user.get("contact_name") or user.get("name"),
+        "company": user.get("company_name"), "tariff": user.get("cmc_tariff"), "ts": time.time()})
+    return RedirectResponse(url=f"{CMC_BASE}/sso/login?token={token}", status_code=303)
 
 
 def schedule_cmc_sale(**kwargs) -> None:

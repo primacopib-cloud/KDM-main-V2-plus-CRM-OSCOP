@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import {
   User, LogOut, Settings, Shield, LayoutDashboard, ShoppingCart, Package,
   FileText, Wallet, Users, BarChart3, Store, Building2, ChevronDown, Bell,
-  FileSignature, MapPin, CreditCard, Home, Heart, Truck, HeartHandshake, Server,
+  FileSignature, MapPin, CreditCard, Home, Heart, Truck, HeartHandshake, Server, ExternalLink,
 } from 'lucide-react';
+import { API } from '../../services/http';
 
 const roleBadge = (user, t) => {
   if (user?.is_admin || ['admin', 'ADMIN', 'SUPER_ADMIN'].includes(user?.role))
@@ -80,6 +81,16 @@ export const UserMenu = ({ user, nav, showUserMenu, setShowUserMenu, handleLogou
                             </Link>
                           );
                         })}
+                        <a
+                          href={`${API}/sso/to-cmc`}
+                          className="flex items-center gap-2 px-3 py-2 text-sm text-white/80 hover:bg-white/[0.06] rounded-lg"
+                          onClick={() => setShowUserMenu(false)}
+                          data-testid="user-menu-cmc-link"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          Ouvrir la CMC
+                          <span className="ml-auto text-[9px] text-white/35 uppercase">sans reconnexion</span>
+                        </a>
                         <Link
                           to="/notifications"
                           className="flex items-center gap-2 px-3 py-2 text-sm text-white/80 hover:bg-white/[0.06] rounded-lg"
