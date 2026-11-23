@@ -17,12 +17,12 @@ os.makedirs(OUT, exist_ok=True)
 
 # (clé, texte lu, durée de la scène en secondes)
 FRAGMENTS = [
-    ('intro', "Bienvenue chez LoloDrive by O'SCOP, l'épicerie de votre territoire ! Ici, on sélectionne le bon, le local et tous les essentiels de votre quotidien.", 8.0),
-    ('concept', "Le concept ? Des produits proposés exclusivement par lots de trois, au meilleur prix coopératif négocié !", 5.5),
+    ('intro', "Bienvenue chez LoloDrive ! Achetez par lots de trois vos produits du quotidien, nos produits régionaux et bien d'autres essentiels, à des tarifs coopératifs !", 8.0),
+    ('concept', "Le concept ? Vos essentiels proposés exclusivement par lots de trois, à des tarifs coopératifs négociés !", 5.5),
     ('produits', "Légumes du soleil, yaourts, pâtes, riz, céréales, huiles, beurre… Remplissez votre panier et profitez de prix vraiment malins !", 20.0),
-    ('commande', "Avec votre PASS LoloDrive, commandez en quelques clics, en ligne ou auprès de votre relais.", 5.0),
+    ('commande', "Avec votre PASS LoloDrive, commandez en quelques clics, en ligne ou en magasin.", 5.0),
     ('preparation', "Notre équipe prépare soigneusement votre panier.", 4.0),
-    ('retrait', "Ensuite, c'est vous qui choisissez : livraison ou retrait drive près de chez vous !", 5.0),
+    ('retrait', "Ensuite, c'est vous qui choisissez : retrait express au drive de votre relais, ou livraison à domicile !", 5.0),
     ('final', "LoloDrive : achetez par trois, profitez trois fois plus !", 4.0),
 ]
 
