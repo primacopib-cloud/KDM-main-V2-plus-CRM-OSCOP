@@ -261,6 +261,14 @@ export const LolodriveSpot = ({ onClose }) => {
             className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-[#D9B35A]/20 border border-[#D9B35A]/50 hover:bg-[#D9B35A]/35 transition-colors">
             ⬇️ Version story (9:16)
           </a>
+          <a data-testid="spot-download-offre" href={`${API}/api/uploads/videos/lolospot_offre_15s.mp4`} download="spot-lolodrive-offre-du-mois.mp4"
+            className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-[#8CC63E]/20 border border-[#8CC63E]/50 hover:bg-[#8CC63E]/35 transition-colors">
+            ⬇️ Offre du mois (16 s)
+          </a>
+          <a data-testid="spot-download-offre-story" href={`${API}/api/uploads/videos/lolospot_offre_15s_story.mp4`} download="spot-lolodrive-offre-story.mp4"
+            className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-[#8CC63E]/20 border border-[#8CC63E]/50 hover:bg-[#8CC63E]/35 transition-colors">
+            ⬇️ Offre story (9:16)
+          </a>
         </div>
       )}
     </div>
