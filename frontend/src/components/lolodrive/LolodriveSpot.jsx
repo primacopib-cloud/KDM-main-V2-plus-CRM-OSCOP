@@ -3,49 +3,17 @@ import i18n from '@/i18n';
 import { X, Play, Pause, RotateCcw, Ticket, Share2, Link as LinkIcon, Volume2, VolumeX } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-const IMG = 'https://static.prod-images.emergentagent.com/jobs/e00f0d9a-9698-4efd-a047-db50a9deb9d1/images/';
+const SPOT_URL = 'https://customer-assets-agu9un31.emergentagent.net/job_e00f0d9a-9698-4efd-a047-db50a9deb9d1/artifacts/262dd58afdc4d5e1_gemini_generated_video_3c511084.mp4';
 /*
- * Montage publicitaire 30 s — 6 scènes vidéo réelles (Veo 3, uploads/videos) sur 7 :
- * accroche boutique, sélection produits ×3, commande smartphone, préparation relais, retrait drive, famille finale.
- * Reste en image fixe : scène 2 « concept lot ×3 » (packshot). Musique libre de droits : à fournir (l'audio provient des clips).
- * Note test : le Chromium headless n'a pas le codec H.264 → repli image auto ; navigateurs réels OK (Range 206 côté serveur).
+ * Spot LOLODRIVE — mascotte animée (10 s, vidéo fournie par l'équipe, audio intégré) :
+ * le montage multi-scènes précédent est conservé en commentaire git ; le lecteur garde
+ * pause/son/partage/progression et le CTA PASS en fin de lecture.
  */
 const SCENES = [
-  { img: '/images/spot/scene1-paniers.jpg',
-    imgMobile: '/images/spot/scene1-paniers.jpg', pos: 'center 82%',
-    duration: 8000, kicker: 'BIENVENUE CHEZ LOLODRIVE BY O’SCOP', title: 'L’ÉPICERIE DE VOTRE TERRITOIRE', sub: 'Avec LOLODRIVE, achetez par lots de 3 vos produits du quotidien, nos produits régionaux et bien d’autres essentiels à des tarifs coopératifs !' },
-  { img: '/images/spot/scene2-riz.jpg',
-    imgMobile: '/images/spot/scene2-riz.jpg', pos: 'center 55%',
-    duration: 5500, kicker: 'LE CONCEPT', title: 'EXCLUSIVEMENT PAR LOTS DE TROIS', sub: 'Vos essentiels à des tarifs coopératifs négociés !' },
-  ...[
-    ['legumes', 'LÉGUMES DU SOLEIL', true], ['yaourts', 'YAOURTS', false], ['pates', 'PÂTES', false], ['riz', 'RIZ', false],
-    ['cereales', 'CÉRÉALES', false], ['huiles', 'HUILES', false], ['beurre', 'BEURRE', false], ['lait', 'LAIT', false],
-  ].map(([slug, name, first]) => ({
-    video: `/api/uploads/videos/lolospot_prod_${slug}.mp4`,
-    img: `/images/spot/prod-${slug}.jpg`,
-    imgMobile: `/images/spot/prod-${slug}.jpg`,
-    duration: 2500, kicker: first ? 'REMPLISSEZ VOTRE PANIER' : '', title: name,
-    sub: first ? 'Et profitez de prix vraiment malins !' : '',
-  })),
-  { video: '/api/uploads/videos/lolospot_order.mp4',
-    poster: `${IMG}ed2ed1e5a423c20f9be1f285167fdf1fe6c2defebfc13b5be0b193fc982668ef.jpeg`,
-    img: `${IMG}ed2ed1e5a423c20f9be1f285167fdf1fe6c2defebfc13b5be0b193fc982668ef.jpeg`,
-    imgMobile: `${IMG}3eb7e909af822d8bee4a2945d40a93f4465399b835bbcfcc7a555d57527ac45e.jpeg`,
-    duration: 5000, kicker: 'AVEC VOTRE PASS LOLODRIVE', title: 'COMMANDEZ EN QUELQUES CLICS', sub: 'En ligne ou en magasin.' },
-  { video: '/api/uploads/videos/lolospot_prep3.mp4',
-    img: `${IMG}fa54989012e3b561d3aa55de0d3af3fcca6df2ed139aab997e9b6804ff79540f.jpeg`,
-    imgMobile: `${IMG}53e97ce3eeb653344afa45510ff5095de03f6370b1efd973b63dc6b4dd2b3ea9.jpeg`,
-    duration: 4000, kicker: 'VOTRE RELAIS PRÉPARE', title: 'VOTRE PANIER PRÊT AVEC SOIN', sub: 'Notre équipe s’occupe de tout.' },
-  { video: '/api/uploads/videos/lolospot_pickup3.mp4',
-    poster: `${IMG}1d44d39839da8cf759365ab785c891742cf1999c05a103315d8f229f5cf6c455.jpeg`,
-    img: `${IMG}1d44d39839da8cf759365ab785c891742cf1999c05a103315d8f229f5cf6c455.jpeg`,
-    imgMobile: `${IMG}e60c1ff0ae184631bc39136afbd62932c14607d478bfb3248910ff67ed5c2791.jpeg`,
-    duration: 5000, kicker: 'C’EST VOUS QUI CHOISISSEZ', title: 'RETRAIT EXPRESS OU LIVRAISON', sub: 'Au drive de votre relais ou à domicile.' },
-  { video: '/api/uploads/videos/lolospot_final.mp4',
-    poster: `${IMG}2c4c4c0249af14104048ae27f62936bf211c576e43239ccd602020c7c5483ffa.jpeg`,
-    img: `${IMG}2c4c4c0249af14104048ae27f62936bf211c576e43239ccd602020c7c5483ffa.jpeg`,
-    imgMobile: `${IMG}5a23665bd1ac32b48f3c636d27c1ec6d4a4564a6105c1671e4a1c0436b4b8388.jpeg`,
-    duration: 4000, kicker: 'LOLODRIVE BY O’SCOP', title: 'ACHETEZ PAR TROIS', sub: 'Profitez trois fois plus !', final: true },
+  { video: SPOT_URL,
+    img: '/images/spot/spot-mascotte.jpg',
+    imgMobile: '/images/spot/spot-mascotte.jpg',
+    duration: 10030, kicker: '', title: '', sub: '', final: true },
 ];
 const API = process.env.REACT_APP_BACKEND_URL;
 const mediaUrl = (u) => (u && u.startsWith('/') ? `${API}${u}` : u);
@@ -56,8 +24,8 @@ const wordGroups = (title) => {
   return groups;
 };
 
-// Voix off FR par scène (narratif complet, synchronisé sur le découpage du spot)
-const VOICE = { 0: 'intro', 1: 'concept', 2: 'produits', 10: 'commande', 11: 'preparation', 12: 'retrait', 13: 'final' };
+// Voix off : désactivée — la vidéo mascotte embarque sa propre piste audio
+const VOICE = {};
 
 // Spot publicitaire LOLODRIVE — montage 30 s, vidéo quand disponible, repli image sobre
 export const LolodriveSpot = ({ onClose }) => {
@@ -78,12 +46,10 @@ export const LolodriveSpot = ({ onClose }) => {
   const musicRef = useRef(null);
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Musique d'ambiance en boucle sous la voix off (bas volume, synchronisée pause/mute/fermeture)
+  // Musique d'ambiance désactivée : la vidéo mascotte embarque sa propre bande-son
   useEffect(() => {
-    const m = typeof Audio !== 'undefined' ? new Audio('/api/uploads/videos/voice/music_bed.mp3') : null;
-    if (m) { m.loop = true; m.volume = 0.16; }
-    musicRef.current = m;
-    return () => { m?.pause(); voiceRef.current?.pause(); };
+    musicRef.current = null;
+    return () => { voiceRef.current?.pause(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
@@ -93,11 +59,10 @@ export const LolodriveSpot = ({ onClose }) => {
     m.play().catch(() => {});
   }, [muted, paused, done]);
 
-  // Voix off : démarrage automatique à l'ouverture (le clic « Regarder le spot » est un geste utilisateur) ;
-  // si le navigateur bloque l'autoplay, le son reste coupé et le bouton « Activer le son » prend le relais
+  // Voix off : la vidéo embarque son audio — aucun clip externe n'est lu (VOICE vide)
   useEffect(() => {
     const a = voiceRef.current;
-    if (!a) return;
+    if (!a || !VOICE[0]) return;
     a.src = `/api/uploads/videos/voice/voice_${VOICE[0]}.mp3`;
     a.play().then(() => setMuted(false)).catch(() => {});
     return () => a.pause();
