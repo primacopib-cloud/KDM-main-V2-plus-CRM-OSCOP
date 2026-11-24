@@ -118,19 +118,31 @@ export const LolodriveSpot = ({ onClose }) => {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  // Synchronise lecture vidéo / pause (les clips IA restent TOUJOURS muets : le son = voix off + musique)
+  // Synchronise lecture vidéo / pause / son (le son est DANS la vidéo : on suit l'état muted)
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    v.muted = true;
+    v.muted = muted;
     if (paused || done) { v.pause(); return; }
     const p = v.play();
     // Ne replier sur l'image qu'en cas d'erreur média réelle (AbortError transitoire ignoré)
     if (p && p.catch) p.catch(() => { if (v.error) setFailed((f) => ({ ...f, [scene]: true })); });
-  }, [scene, paused, done]);
+  }, [scene, paused, done, muted]);
   const unmute = () => {
+    if (videoRef.current) videoRef.current.muted = false;
     setMuted(false);
   };
+
+  // Tente le son dès l'ouverture : un clic « Regarder le spot » est un geste utilisateur,
+  // le navigateur accepte alors le son immédiatement ; sinon il reste coupé (bouton haut-droit)
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = false;
+    const p = v.play();
+    if (p && p.then) p.then(() => setMuted(false)).catch(() => { v.muted = true; });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const s = SCENES[scene];
   const showVideo = s.video && !failed[scene];
