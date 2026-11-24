@@ -257,7 +257,7 @@ export const LolodriveSpot = ({ onClose }) => {
             className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-white/10 border border-white/25 hover:bg-white/20 transition-colors">
             <LinkIcon className="w-3.5 h-3.5" /> {copied ? 'Lien copié ✓' : 'Copier le lien du spot'}
           </button>
-          <a data-testid="spot-download-vertical" href={`${API}/api/uploads/videos/lolospot_vertical.mp4`} download="spot-lolodrive-story.mp4"
+          <a data-testid="spot-download-vertical" href={`${API}/api/uploads/videos/lolospot_mascotte_story.mp4`} download="spot-lolodrive-story.mp4"
             className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-[#D9B35A]/20 border border-[#D9B35A]/50 hover:bg-[#D9B35A]/35 transition-colors">
             ⬇️ Version story (9:16)
           </a>
