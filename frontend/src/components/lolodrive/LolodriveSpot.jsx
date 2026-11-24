@@ -90,6 +90,10 @@ export const LolodriveSpot = ({ onClose }) => {
 
   useEffect(() => {
     if (done || paused) return undefined;
+    // Dernière scène = vidéo : on attend sa vraie fin (événement ended) pour lire le spot EN ENTIER,
+    // sans coupure liée aux délais de buffering — le minuteur ne sert que pour les scènes image.
+    const isLastVideo = scene === SCENES.length - 1 && SCENES[scene].video && !failed[scene];
+    if (isLastVideo) return undefined;
     startRef.current = Date.now();
     timer.current = setTimeout(() => {
       setScene((prev) => {
@@ -102,7 +106,7 @@ export const LolodriveSpot = ({ onClose }) => {
       clearTimeout(timer.current);
       remainingRef.current -= Date.now() - startRef.current;
     };
-  }, [scene, done, paused]);
+  }, [scene, done, paused, failed]);
 
   // Pause quand l'onglet devient invisible ; reprise si la pause était automatique
   useEffect(() => {
@@ -134,13 +138,16 @@ export const LolodriveSpot = ({ onClose }) => {
   };
 
   // Tente le son dès l'ouverture : un clic « Regarder le spot » est un geste utilisateur,
-  // le navigateur accepte alors le son immédiatement ; sinon il reste coupé (bouton haut-droit)
+  // le navigateur accepte alors le son immédiatement ; sinon repli en lecture muette (jamais de blocage)
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
     v.muted = false;
     const p = v.play();
-    if (p && p.then) p.then(() => setMuted(false)).catch(() => { v.muted = true; });
+    if (p && p.then) p.then(() => setMuted(false)).catch(() => {
+      v.muted = true;
+      v.play().catch(() => {});
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -169,6 +176,7 @@ export const LolodriveSpot = ({ onClose }) => {
             muted={muted}
             playsInline
             preload="auto"
+            onEnded={() => setDone(true)}
             onError={(e) => {
               const code = e.currentTarget && e.currentTarget.error && e.currentTarget.error.code;
               console.warn('[spot] video error scene', scene, 'code', code, 'src', e.currentTarget && e.currentTarget.currentSrc);
