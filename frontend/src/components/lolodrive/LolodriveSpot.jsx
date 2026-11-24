@@ -3,17 +3,17 @@ import i18n from '@/i18n';
 import { X, Play, Pause, RotateCcw, Ticket, Share2, Link as LinkIcon, Volume2, VolumeX } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-const SPOT_URL = '/api/uploads/videos/lolospot_mascotte_v2.mp4';
+const SPOT_URL = 'https://customer-assets-agu9un31.emergentagent.net/job_e00f0d9a-9698-4efd-a047-db50a9deb9d1/artifacts/262dd58afdc4d5e1_gemini_generated_video_3c511084.mp4';
 /*
- * Spot LOLODRIVE — mascotte animée régénérée (8 s, Veo 3.1, voix française intégrée,
- * casquette à visière avant uniquement) ; le lecteur garde pause/son/partage/progression
- * et le CTA PASS en fin de lecture. V1 (10 s, visière arrière) conservée en historique git.
+ * Spot LOLODRIVE — vidéo mascotte originale fournie par l'équipe (10 s, multi-scènes,
+ * audio intégré), choisie dans son intégralité. La variante v2 régénérée (visière avant
+ * uniquement, 8 s) reste disponible : /api/uploads/videos/lolospot_mascotte_v2.mp4.
  */
 const SCENES = [
   { video: SPOT_URL,
-    img: '/images/spot/spot-mascotte-v2.jpg',
-    imgMobile: '/images/spot/spot-mascotte-v2.jpg',
-    duration: 8000, kicker: '', title: '', sub: '', final: true },
+    img: '/images/spot/spot-mascotte.jpg',
+    imgMobile: '/images/spot/spot-mascotte.jpg',
+    duration: 10030, kicker: '', title: '', sub: '', final: true },
 ];
 const API = process.env.REACT_APP_BACKEND_URL;
 const mediaUrl = (u) => (u && u.startsWith('/') ? `${API}${u}` : u);
