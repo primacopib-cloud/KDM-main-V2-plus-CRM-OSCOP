@@ -15,6 +15,7 @@ const SCENES = [
     imgMobile: '/images/spot/spot-mascotte.jpg',
     duration: 10030, kicker: '', title: '', sub: '', final: true },
 ];
+
 const API = process.env.REACT_APP_BACKEND_URL;
 const mediaUrl = (u) => (u && u.startsWith('/') ? `${API}${u}` : u);
 const wordGroups = (title) => {
@@ -27,9 +28,20 @@ const wordGroups = (title) => {
 // Voix off : désactivée — la vidéo mascotte embarque sa propre piste audio
 const VOICE = {};
 
-// Spot publicitaire LOLODRIVE — montage 30 s, vidéo quand disponible, repli image sobre
+// Spot publicitaire LOLODRIVE — vidéo remplaçable par le Super Admin (GET /api/spots/config)
 export const LolodriveSpot = ({ onClose }) => {
   const navigate = useNavigate();
+  const [cfg, setCfg] = useState(null);
+  useEffect(() => {
+    fetch(`${API}/api/spots/config`).then((r) => (r.ok ? r.json() : null)).then(setCfg).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const scenes = [{
+    ...SCENES[0],
+    video: cfg?.slots?.main?.url || SCENES[0].video,
+    duration: cfg?.slots?.main?.duration_ms || SCENES[0].duration,
+  }];
+  const cfgUrl = (slot, fallback) => cfg?.slots?.[slot]?.url || fallback;
   const [scene, setScene] = useState(0);
   const [done, setDone] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -38,7 +50,7 @@ export const LolodriveSpot = ({ onClose }) => {
   const [failed, setFailed] = useState({});
   const timer = useRef(null);
   const startRef = useRef(0);
-  const remainingRef = useRef(SCENES[0].duration);
+  const remainingRef = useRef(scenes[0].duration);
   const autoPausedRef = useRef(false);
   const viewedRef = useRef(false);
   const videoRef = useRef(null);
@@ -86,18 +98,18 @@ export const LolodriveSpot = ({ onClose }) => {
     fetch(`${API}/api/lolodrive/spot/view`, { method: 'POST' }).catch(() => {});
   }, []);
 
-  useEffect(() => { remainingRef.current = SCENES[scene].duration; }, [scene]);
+  useEffect(() => { remainingRef.current = scenes[scene].duration; }, [scene, cfg]);
 
   useEffect(() => {
     if (done || paused) return undefined;
     // Dernière scène = vidéo : on attend sa vraie fin (événement ended) pour lire le spot EN ENTIER,
     // sans coupure liée aux délais de buffering — le minuteur ne sert que pour les scènes image.
-    const isLastVideo = scene === SCENES.length - 1 && SCENES[scene].video && !failed[scene];
+    const isLastVideo = scene === scenes.length - 1 && scenes[scene].video && !failed[scene];
     if (isLastVideo) return undefined;
     startRef.current = Date.now();
     timer.current = setTimeout(() => {
       setScene((prev) => {
-        if (prev < SCENES.length - 1) return prev + 1;
+        if (prev < scenes.length - 1) return prev + 1;
         setDone(true);
         return prev;
       });
@@ -151,9 +163,9 @@ export const LolodriveSpot = ({ onClose }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const s = SCENES[scene];
+  const s = scenes[scene];
   const showVideo = s.video && !failed[scene];
-  const next = SCENES[scene + 1];
+  const next = scenes[scene + 1];
   const anim = (delay, name = 'spotIn') => (reduced ? {} : { animation: `${name} 450ms ${delay}ms ease-out backwards` });
 
   return (
@@ -229,7 +241,7 @@ export const LolodriveSpot = ({ onClose }) => {
       )}
       {/* Progression scènes */}
       <div className="absolute top-[7vh] left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-        {SCENES.map((sc, i) => (
+        {scenes.map((sc, i) => (
           <div key={i} className="h-1 rounded-full bg-white/25 overflow-hidden" style={{ width: `${Math.max(22, sc.duration / 140)}px` }}>
             {i < scene || done ? <div className="h-full w-full bg-[#D9B35A]" />
               : i === scene && !paused ? <div key={`${scene}-${paused}`} className="h-full bg-[#D9B35A]" style={{ animation: `spotBar ${remainingRef.current}ms linear forwards` }} />
@@ -258,7 +270,7 @@ export const LolodriveSpot = ({ onClose }) => {
       </div>
       {done && (
         <div className="absolute bottom-[3vh] left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center max-w-[94vw]">
-          <button type="button" data-testid="spot-replay" onClick={() => { setScene(0); setDone(false); setPaused(false); remainingRef.current = SCENES[0].duration; }}
+          <button type="button" data-testid="spot-replay" onClick={() => { setScene(0); setDone(false); setPaused(false); remainingRef.current = scenes[0].duration; }}
             className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-white/10 border border-white/25 hover:bg-white/20 transition-colors">
             <RotateCcw className="w-3.5 h-3.5" /> Revoir le spot
           </button>
@@ -277,15 +289,15 @@ export const LolodriveSpot = ({ onClose }) => {
             className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-white/10 border border-white/25 hover:bg-white/20 transition-colors">
             <LinkIcon className="w-3.5 h-3.5" /> {copied ? 'Lien copié ✓' : 'Copier le lien du spot'}
           </button>
-          <a data-testid="spot-download-vertical" href={`${API}/api/uploads/videos/lolospot_mascotte_story.mp4`} download="spot-lolodrive-story.mp4"
+          <a data-testid="spot-download-vertical" href={mediaUrl(cfgUrl('story', '/api/uploads/videos/lolospot_mascotte_story.mp4'))} download="spot-lolodrive-story.mp4"
             className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-[#D9B35A]/20 border border-[#D9B35A]/50 hover:bg-[#D9B35A]/35 transition-colors">
             ⬇️ Version story (9:16)
           </a>
-          <a data-testid="spot-download-offre" href={`${API}/api/uploads/videos/lolospot_offre_15s.mp4`} download="spot-lolodrive-offre-du-mois.mp4"
+          <a data-testid="spot-download-offre" href={mediaUrl(cfgUrl('offre', '/api/uploads/videos/lolospot_offre_15s.mp4'))} download="spot-lolodrive-offre-du-mois.mp4"
             className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-[#8CC63E]/20 border border-[#8CC63E]/50 hover:bg-[#8CC63E]/35 transition-colors">
             ⬇️ Offre du mois (16 s)
           </a>
-          <a data-testid="spot-download-offre-story" href={`${API}/api/uploads/videos/lolospot_offre_15s_story.mp4`} download="spot-lolodrive-offre-story.mp4"
+          <a data-testid="spot-download-offre-story" href={mediaUrl(cfgUrl('offre_story', '/api/uploads/videos/lolospot_offre_15s_story.mp4'))} download="spot-lolodrive-offre-story.mp4"
             className="inline-flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-10 rounded-full text-[10px] sm:text-xs font-bold text-white bg-[#8CC63E]/20 border border-[#8CC63E]/50 hover:bg-[#8CC63E]/35 transition-colors">
             ⬇️ Offre story (9:16)
           </a>
