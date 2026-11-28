@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, BellRing, Clock, Share2, Star, Store, Users } from 'lucide-react';
+import { ArrowLeft, BellRing, Clock, PlayCircle, Share2, Star, Store, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Flag } from '../components/Flag';
 import { AuctionCard } from '../components/auctions/AuctionCard';
@@ -13,11 +13,14 @@ export default function PopsShopPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [follows, setFollows] = useState(null);
+  const [spot, setSpot] = useState(null);
+  const [spotOpen, setSpotOpen] = useState(false);
   const isLogged = Boolean(getSessionToken());
 
   useEffect(() => {
     apiCall(`/detaillant/shops/public/${userId}`).then(setData).catch(() => setError(true));
     if (isLogged) apiCall('/auctions/shops/follows').then((d) => setFollows(d.follows || [])).catch(() => {});
+    apiCall(`/pops-spot/public/${userId}`).then((d) => setSpot(d?.spot || null)).catch(() => {});
   }, [userId, isLogged]);
 
   const toggleFollow = async () => {
@@ -79,6 +82,13 @@ export default function PopsShopPage() {
               className="inline-flex items-center gap-1.5 px-4 h-8 rounded-full text-xs font-bold text-white bg-[#25D366] hover:brightness-110 transition-all">
               <Share2 className="w-3.5 h-3.5" /> Partager
             </a>
+            {spot && (
+              <button type="button" onClick={() => setSpotOpen(true)} data-testid="pops-shop-spot-btn"
+                className="inline-flex items-center gap-1.5 px-4 h-8 rounded-full text-xs font-bold text-[#1F0A33] transition-all hover:brightness-110"
+                style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+                <PlayCircle className="w-3.5 h-3.5" /> Regarder le spot
+              </button>
+            )}
           </div>
           {(shop.pickup_slots || []).length > 0 && (
             <p className="text-[11px] text-white/45 mt-2 inline-flex items-center gap-1.5">
@@ -143,6 +153,19 @@ export default function PopsShopPage() {
           </div>
         )}
       </div>
+      {spotOpen && spot && (
+        <div className="fixed inset-0 z-[130] bg-black/90 flex items-center justify-center p-4"
+          data-testid="pops-shop-spot-modal" onClick={() => setSpotOpen(false)}>
+          <button type="button" data-testid="pops-shop-spot-close" aria-label="Fermer"
+            className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white">
+            <X className="w-5 h-5" />
+          </button>
+          <video src={`${process.env.REACT_APP_BACKEND_URL}${spot.url}`} controls autoPlay playsInline
+            data-testid="pops-shop-spot-video"
+            className="max-w-full max-h-[85vh] rounded-2xl shadow-2xl"
+            onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
     </div>
   );
 }

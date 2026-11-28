@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 import requests
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 
@@ -85,19 +85,29 @@ def _probe_duration_ms(path: str) -> int:
 
 @spots_router.get("/spots/config")
 async def spots_config():
-    """Configuration publique des spots (valeurs par défaut + remplacements admin actifs)."""
+    """Configuration publique des spots (valeurs par défaut + remplacements admin actifs).
+
+    Un remplacement peut être programmé (starts_at/ends_at ISO) : hors fenêtre, la version
+    standard est servie et le spot personnalisé reste marqué « programmé ».
+    """
     db = get_database()
     overrides = await db.spot_config.find(
         {"is_deleted": {"$ne": True}},
-        {"_id": 0, "slot": 1, "duration_ms": 1, "updated_at": 1, "updated_by": 1}).to_list(10)
+        {"_id": 0, "slot": 1, "duration_ms": 1, "updated_at": 1, "updated_by": 1,
+         "starts_at": 1, "ends_at": 1}).to_list(10)
     by_slot = {o["slot"]: o for o in overrides}
+    now = datetime.now(timezone.utc).isoformat()
     out = {}
     for slot, meta in SPOT_SLOTS.items():
         o = by_slot.get(slot)
+        in_window = bool(o) and (not o.get("starts_at") or o["starts_at"] <= now) \
+            and (not o.get("ends_at") or o["ends_at"] >= now)
+        scheduled = bool(o) and not in_window
         out[slot] = {"label": meta["label"],
-                     "url": f"/api/spots/video/{slot}" if o else meta["default"]["url"],
-                     "duration_ms": (o or meta["default"])["duration_ms"],
-                     "custom": bool(o),
+                     "url": f"/api/spots/video/{slot}" if in_window else meta["default"]["url"],
+                     "duration_ms": (o or meta["default"])["duration_ms"] if in_window else meta["default"]["duration_ms"],
+                     "custom": bool(o), "scheduled": scheduled,
+                     "starts_at": (o or {}).get("starts_at"), "ends_at": (o or {}).get("ends_at"),
                      "updated_at": (o or {}).get("updated_at"), "updated_by": (o or {}).get("updated_by")}
     return {"slots": out}
 
@@ -172,6 +182,30 @@ async def upload_spot(slot: str, file: UploadFile, admin: dict = Depends(require
         "updated_by": admin.get("email"), "updated_at": datetime.now(timezone.utc).isoformat()})
     logger.info("Spot %s remplacé par %s (%d ms)", slot, admin.get("email"), duration_ms)
     return {"ok": True, "slot": slot, "url": f"/api/spots/video/{slot}", "duration_ms": duration_ms}
+
+
+@spots_router.put("/admin/spots/{slot}/window")
+async def set_spot_window(slot: str, body: dict = Body(...), admin: dict = Depends(require_admin)):
+    """Programmation : fenêtre de diffusion d'un spot personnalisé (dates ISO, vides = permanent)."""
+    if slot not in SPOT_SLOTS:
+        raise HTTPException(status_code=404, detail="Emplacement de spot inconnu")
+    starts_at = (body.get("starts_at") or "").strip() or None
+    ends_at = (body.get("ends_at") or "").strip() or None
+    for label, v in (("début", starts_at), ("fin", ends_at)):
+        if v:
+            try:
+                datetime.fromisoformat(v.replace("Z", "+00:00"))
+            except ValueError:
+                raise HTTPException(status_code=400, detail=f"Date de {label} invalide (format ISO attendu)")
+    if starts_at and ends_at and ends_at <= starts_at:
+        raise HTTPException(status_code=400, detail="La fin doit être après le début")
+    db = get_database()
+    res = await db.spot_config.update_one(
+        {"slot": slot, "is_deleted": {"$ne": True}},
+        {"$set": {"starts_at": starts_at, "ends_at": ends_at}})
+    if not res.matched_count:
+        raise HTTPException(status_code=404, detail="Aucun spot personnalisé sur cet emplacement — téléversez-en un d'abord")
+    return {"ok": True, "slot": slot, "starts_at": starts_at, "ends_at": ends_at}
 
 
 @spots_router.delete("/admin/spots/{slot}")

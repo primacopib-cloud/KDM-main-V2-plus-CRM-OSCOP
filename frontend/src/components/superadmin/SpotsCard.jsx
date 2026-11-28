@@ -92,6 +92,40 @@ export const SpotsCard = () => {
                 <RotateCcw size={13} />
               </button>
             )}
+            {s.custom && (
+              <span className="flex items-center gap-1" data-testid={`spot-window-${slot}`}>
+                <input type="datetime-local" defaultValue={(s.starts_at || '').slice(0, 16)}
+                  data-testid={`spot-window-start-${slot}`} title="Début de diffusion (vide = dès maintenant)"
+                  className="h-7 w-[8.7rem] rounded-lg bg-white/10 border border-white/15 px-1.5 text-[9px] text-white [color-scheme:dark]" />
+                <input type="datetime-local" defaultValue={(s.ends_at || '').slice(0, 16)}
+                  data-testid={`spot-window-end-${slot}`} title="Fin de diffusion (vide = permanente)"
+                  className="h-7 w-[8.7rem] rounded-lg bg-white/10 border border-white/15 px-1.5 text-[9px] text-white [color-scheme:dark]" />
+                <button type="button" disabled={busy !== null} data-testid={`spot-window-save-${slot}`}
+                  title="Programmer la diffusion"
+                  onClick={async (e) => {
+                    const box = e.currentTarget.parentElement;
+                    const [st, en] = box.querySelectorAll('input');
+                    setBusy(slot);
+                    try {
+                      await fetch(`${API}/admin/spots/${slot}/window`, {
+                        method: 'PUT', credentials: 'include',
+                        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+                        body: JSON.stringify({
+                          starts_at: st.value ? new Date(st.value).toISOString() : null,
+                          ends_at: en.value ? new Date(en.value).toISOString() : null,
+                        }),
+                      });
+                      load();
+                    } catch { /* noop */ }
+                    setBusy(null);
+                  }}
+                  className="h-7 px-2 rounded-full text-[9px] font-bold text-[#2A1045] disabled:opacity-50"
+                  style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+                  📅
+                </button>
+                {s.scheduled && <span className="text-[8.5px] text-sky-300">programmé</span>}
+              </span>
+            )}
           </div>
         ))}
       </div>

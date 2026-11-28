@@ -11,6 +11,7 @@ import { DetaillantReviewsCard } from '../components/detaillant/DetaillantReview
 import { DetaillantFollowersCard } from '../components/detaillant/DetaillantFollowersCard';
 import { DetaillantWeeklyRecapsCard } from '../components/detaillant/DetaillantWeeklyRecapsCard';
 import { DetaillantConventionCard, downloadAuthedPdf } from '../components/detaillant/DetaillantConventionCard';
+import { PopsSpotCard } from '../components/detaillant/PopsSpotCard';
 import { CessionFicheModal } from '../components/detaillant/CessionFicheModal';
 import { DT } from '../components/detaillant/detaillantI18n';
 
@@ -137,6 +138,8 @@ export default function DetaillantSpacePage() {
           </div>
           {langBtns}
         </div>
+
+        <PopsSpotCard onCreditsChanged={load} />
 
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3" data-testid="dt-kpi-credits">

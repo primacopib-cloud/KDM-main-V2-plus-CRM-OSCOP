@@ -745,6 +745,7 @@ from routes_oracle_admin import cron_router, oracle_admin_router
 from oracle_memory import oracle_memory_router
 from cmc_sync import cmc_router
 from routes_spots import spots_router
+from routes_pops_spot import pops_spot_router
 from routes_profile_prefs import profile_prefs_router
 from routes_logiscop_transport import logiscop_transport_router
 from routes_logiscop_analytics import logiscop_analytics_router
@@ -765,6 +766,7 @@ app.include_router(oracle_admin_router)
 app.include_router(oracle_memory_router)
 app.include_router(cmc_router)
 app.include_router(spots_router)
+app.include_router(pops_spot_router)
 app.include_router(cron_router)
 app.include_router(profile_prefs_router)
 app.include_router(logiscop_transport_router)
