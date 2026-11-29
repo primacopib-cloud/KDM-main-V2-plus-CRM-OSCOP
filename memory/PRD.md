@@ -4189,3 +4189,8 @@ Nouveau module **`/app/backend/routes_rar.py`** (~380 l., préfixe /api/rar, set
 - Journalisation quotidienne : POST /shops/public/{id}/view incrémente désormais aussi `detaillant_shop_views_daily` ({user_id, day YYYY-MM-DD, views}, upsert).
 - GET /api/detaillant/views/stats (rôle DETAILLANT) : série 30 jours glissants (jours sans visite = 0), total_30d, lectures du dernier spot (spot_views + spot_status).
 - Frontend : `ShopViewsChart.jsx` (recharts AreaChart dégradé or, tooltip « N visites », total + lectures du spot actif en en-tête, `dt-views-chart`/`dt-views-total`/`dt-views-spot`) monté sous PopsSpotCard dans DetaillantSpacePage. Testé UI : graphique rendu, total « 1 visites », KPI vitrine synchronisé.
+
+## 2026-11-29 — Contraste des badges/boutons dorés (correctif CSS racine)
+- Cause : la règle héritée « textes sombres → clairs » (index.css ~l.473 : .text-[#2A1045] → lavande #CDB4F0) re-teintait en lavande le texte des badges/boutons au dégradé doré INLINE (style="background: linear-gradient(90deg,#E9CF8E,#D9B35A)") — illisible sur l'or. La règle de réparation existante ne couvrait que les classes Tailwind bg-[#D9B35A], pas les dégradés inline.
+- Correctif (index.css, fin de fichier) : tout élément au fond doré inline (sélecteurs [style*="linear-gradient"][style*="#D9B35A" i] et variantes #D4AF37/#E9CF8E/rgb) + descendants → color:#2A1045 !important.
+- Vérifié computed style : badge « Portail Partenaires », bouton Soumettre, « Remplacer mon spot », bouton visite guidée Oracle, onglet langue FR → tous rgb(42,16,69). Aucun badge jaune à texte clair restant (scan page d'accueil).
