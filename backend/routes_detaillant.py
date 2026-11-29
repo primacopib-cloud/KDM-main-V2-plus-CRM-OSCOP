@@ -243,7 +243,24 @@ async def pops_shop_view(detaillant_user_id: str):
     """Compteur de visites de la page boutique (public, best-effort)."""
     await db.detaillant_profiles.update_one(
         {"user_id": detaillant_user_id}, {"$inc": {"page_views": 1}})
+    day = _now().strftime("%Y-%m-%d")
+    await db.detaillant_shop_views_daily.update_one(
+        {"user_id": detaillant_user_id, "day": day}, {"$inc": {"views": 1}}, upsert=True)
     return {"ok": True}
+
+
+@detaillant_router.get("/views/stats")
+async def detaillant_views_stats(user: dict = Depends(require_roles("DETAILLANT"))):
+    """Visites de la vitrine jour par jour sur 30 jours glissants (+ lectures du spot)."""
+    days = [(_now() - timedelta(days=29 - i)).strftime("%Y-%m-%d") for i in range(30)]
+    rows = await db.detaillant_shop_views_daily.find(
+        {"user_id": user["id"], "day": {"$gte": days[0]}}, {"_id": 0, "day": 1, "views": 1}).to_list(60)
+    by_day = {r["day"]: r["views"] for r in rows}
+    series = [{"day": d, "views": by_day.get(d, 0)} for d in days]
+    spot = await db.pops_spots.find_one({"user_id": user["id"]}, {"_id": 0, "views": 1, "status": 1},
+                                        sort=[("created_at", -1)])
+    return {"series": series, "total_30d": sum(by_day.values()),
+            "spot_views": (spot or {}).get("views", 0), "spot_status": (spot or {}).get("status")}
 
 
 @detaillant_public_router.get("/shops/share/{detaillant_user_id}", response_class=HTMLResponse)
