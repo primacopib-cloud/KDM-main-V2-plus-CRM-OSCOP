@@ -4209,3 +4209,6 @@ Nouveau module **`/app/backend/routes_rar.py`** (~380 l., préfixe /api/rar, set
 
 ## 2026-11-29 — Sélecteur Type de partenariat en cartes visuelles
 - PartnerApplyPage.jsx : le `<select>` Type de partenariat est remplacé par 2 cartes illustrées (role=radio) — « Fournisseur LOLODRIVE Pro » (icône Store, accent vert #8CC63E) et « Répondeur COOP'ACT » (icône Gavel, accent or #D9B35A) — chacune avec description courte, bordure or + checkmark à la sélection. TYPES enrichi {value,label,icon,desc,accent}. data-testid `partner-type-lolodrive` / `partner-type-coopact`. Testé : LOLODRIVE cochée par défaut, clic COOP'ACT bascule aria-checked, valeur toujours envoyée en type_partenariat au backend.
+
+## 2026-11-29 — Info-bulle « Quel type choisir ? » (portail partenaire)
+- PartnerApplyPage.jsx : bouton d'aide souligné pointillés « Quel type choisir ? » (`partner-type-help`, icône HelpCircle) à côté du label Type de partenariat → HoverCard (`partner-type-help-card`, composant ui/hover-card, fond violet #241040 bord or) expliquant : Fournisseur LOLODRIVE Pro = vente aux PARTICULIERS via drives/magasins ; Répondeur COOP'ACT = vente aux PROFESSIONNELS via appels d'offres (enchères inversées) en salle COOP'ACT ; note « Dans le doute, choisissez LOLODRIVE Pro ». Testé : visible au survol, contient les 2 options.

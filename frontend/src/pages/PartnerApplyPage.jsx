@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Upload, Loader2, CheckCircle2, ShieldCheck, ArrowLeft, Store, Gavel, Check } from 'lucide-react';
+import { Building2, Upload, Loader2, CheckCircle2, ShieldCheck, ArrowLeft, Store, Gavel, Check, HelpCircle } from 'lucide-react';
+import { HoverCard, HoverCardTrigger, HoverCardContent } from '../components/ui/hover-card';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const FILIERES = ['Alimentaire & épicerie', 'Fruits & légumes', 'Boissons', 'Hygiène & entretien',
@@ -101,7 +102,33 @@ export default function PartnerApplyPage() {
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-bold text-white/70 block mb-1.5">Type de partenariat *</label>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <label className="text-[11px] font-bold text-white/70">Type de partenariat *</label>
+                  <HoverCard openDelay={150} closeDelay={100}>
+                    <HoverCardTrigger asChild>
+                      <button type="button" data-testid="partner-type-help" aria-label="Quel type choisir ?"
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#E9CF8E]/90 hover:text-[#E9CF8E] underline decoration-dotted underline-offset-2 transition-colors">
+                        <HelpCircle size={12} /> Quel type choisir ?
+                      </button>
+                    </HoverCardTrigger>
+                    <HoverCardContent side="bottom" align="start"
+                      className="w-[320px] rounded-2xl border border-[#D9B35A]/30 bg-[#241040] p-4 text-white shadow-2xl z-[70]"
+                      data-testid="partner-type-help-card">
+                      <p className="text-[11px] font-bold text-[#E9CF8E] mb-2">Choisissez selon votre client :</p>
+                      <div className="space-y-2.5 text-[10.5px] leading-snug">
+                        <div className="flex gap-2">
+                          <Store size={14} className="shrink-0 mt-0.5" style={{ color: '#8CC63E' }} />
+                          <p><b className="text-white/90">Fournisseur LOLODRIVE Pro</b> — vous vendez aux <b>particuliers</b> : vos produits sont distribués dans les drives et magasins LOLODRIVE.</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Gavel size={14} className="shrink-0 mt-0.5" style={{ color: '#D9B35A' }} />
+                          <p><b className="text-white/90">Répondeur COOP'ACT</b> — vous vendez aux <b>professionnels</b> : vous répondez aux appels d'offres (enchères inversées) des acheteurs en salle COOP'ACT.</p>
+                        </div>
+                        <p className="text-white/50 pt-1 border-t border-white/10">Dans le doute, choisissez LOLODRIVE Pro : notre équipe pourra ajuster votre profil lors de la validation.</p>
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Type de partenariat">
                   {TYPES.map((t) => {
                     const active = form.type_partenariat === t.value;
