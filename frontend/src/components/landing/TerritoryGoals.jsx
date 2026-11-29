@@ -50,7 +50,7 @@ export const TerritoryGoals = () => {
           );
         })}
       </div>
-      <p className="text-[11px] mt-4" style={{ color: 'rgba(247,242,233,0.45)' }}>
+      <p className="text-[11px] mt-4" style={{ color: 'rgba(247,242,233,0.78)' }}>
         {i18n.t('landing.goals_cta', 'Chaque nouvelle adhésion renforce le pouvoir de négociation de votre territoire.')}
       </p>
     </div>

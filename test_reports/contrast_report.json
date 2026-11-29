@@ -1,0 +1,270 @@
+{
+ "/": [
+  {
+   "text": "Communityplace",
+   "cls": "inline-flex items-center gap-1.5 rounded-full font-semibold uppercase ",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.08,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "Espace professionnels",
+   "cls": "text-[11px] uppercase tracking-[0.2em] m-0 font-bold",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1,
+   "th": 4.5,
+   "tag": "P"
+  },
+  {
+   "text": "Accès sous réserve d'éligibilité et de plafon",
+   "cls": "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] up",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.31,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "✓ Éligible au règlement à réception",
+   "cls": "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] ",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.07,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "API Coopérative B2B2C",
+   "cls": "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] up",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.27,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "Sécurisé",
+   "cls": "text-xs uppercase tracking-wider font-bold text-white",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.1,
+   "th": 4.5,
+   "tag": "P"
+  }
+ ],
+ "/tarifs": [
+  {
+   "text": "Communityplace",
+   "cls": "inline-flex items-center gap-1.5 rounded-full font-semibold uppercase ",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.08,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "ESS ACCÈS PRO",
+   "cls": "text-[11px] uppercase tracking-[0.18em] font-bold mb-1 text-[#D9B35A]",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1,
+   "th": 4.5,
+   "tag": "P"
+  },
+  {
+   "text": "Mensuel",
+   "cls": "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] uppe",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.28,
+   "th": 4.5,
+   "tag": "DIV"
+  },
+  {
+   "text": "S'inscrire",
+   "cls": "w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 p",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.17,
+   "th": 4.5,
+   "tag": "A"
+  }
+ ],
+ "/devenir-partenaire": [
+  {
+   "text": "Portail Partenaires",
+   "cls": "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] fo",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "Soumettre ma candidature",
+   "cls": "w-full h-11 rounded-full text-sm font-black text-[#2A1045] disabled:op",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.1,
+   "th": 4.5,
+   "tag": "BUTTON"
+  }
+ ],
+ "/particuliers": [
+  {
+   "text": "Communityplace",
+   "cls": "inline-flex items-center gap-1.5 rounded-full font-semibold uppercase ",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.08,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "Découvrir le PASS LOLODRIVE",
+   "cls": "px-6 h-12 rounded-full font-bold text-sm text-[#1F0A33] hover:brightne",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.26,
+   "th": 4.5,
+   "tag": "BUTTON"
+  },
+  {
+   "text": "Cliquez sur un territoire pour découvrir ses ",
+   "cls": "absolute bottom-2 right-4 text-[10px]",
+   "color": "rgba(247, 242, 233, 0.35)",
+   "ratio": 2.91,
+   "th": 4.5,
+   "tag": "P"
+  },
+  {
+   "text": "Outre-mer O'SCOP",
+   "cls": "inline-flex items-center gap-1",
+   "color": "rgba(247, 242, 233, 0.45)",
+   "ratio": 3.97,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "ALI-HUI-001",
+   "cls": "text-xs mt-0.5",
+   "color": "rgba(247, 242, 233, 0.45)",
+   "ratio": 3.89,
+   "th": 4.5,
+   "tag": "P"
+  },
+  {
+   "text": "à partir de",
+   "cls": "text-[10px] font-normal",
+   "color": "rgba(247, 242, 233, 0.5)",
+   "ratio": 4.48,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "PASS LOLODRIVE",
+   "cls": "inline-flex items-center gap-2 h-10 px-5 rounded-lg text-sm font-bold",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1,
+   "th": 4.5,
+   "tag": "A"
+  }
+ ],
+ "/catalogue": [
+  {
+   "text": "— Aucun acompte sur les marchandises éligible",
+   "cls": "text-sm text-white",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1,
+   "th": 4.5,
+   "tag": "P"
+  },
+  {
+   "text": "Coup de cœur des adhérents",
+   "cls": "absolute top-2 left-2 inline-flex items-center gap-1.5 h-7 px-2.5 roun",
+   "color": "rgb(255, 255, 255)",
+   "ratio": 1.08,
+   "th": 4.5,
+   "tag": "SPAN"
+  }
+ ],
+ "/encheres": [
+  {
+   "text": "BOURSE COOPÉRATIVE — COOP'ACT, agir ensemble ",
+   "cls": "mt-2 text-sm max-w-2xl",
+   "color": "rgba(31, 42, 58, 0.6)",
+   "ratio": 1.07,
+   "th": 4.5,
+   "tag": "P"
+  },
+  {
+   "text": "Souscrire",
+   "cls": "mt-1 h-8 rounded-lg text-[11px] font-bold text-[#2A1045] on-gold trans",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.25,
+   "th": 4.5,
+   "tag": "BUTTON"
+  },
+  {
+   "text": "Terminées",
+   "cls": "absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold",
+   "color": "rgba(255, 255, 255, 0.8)",
+   "ratio": 1.05,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "🏆 POP'S d'Or",
+   "cls": "inline-flex items-center px-1.5 py-0.5 rounded-full text-[8px] font-bl",
+   "color": "rgb(31, 10, 51)",
+   "ratio": 1.18,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "En cours",
+   "cls": "absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold",
+   "color": "rgb(255, 255, 255)",
+   "ratio": 3.77,
+   "th": 4.5,
+   "tag": "SPAN"
+  }
+ ],
+ "/connexion": [],
+ "/pops": [
+  {
+   "text": "🏆 POP'S d'Or",
+   "cls": "px-2 py-0.5 rounded-full text-[9px] font-black bg-gradient-to-r from-[",
+   "color": "rgb(31, 10, 51)",
+   "ratio": 1.1,
+   "th": 4.5,
+   "tag": "SPAN"
+  }
+ ],
+ "/detaillant": [],
+ "/investisseurs-privilege": [
+  {
+   "text": "Bronze",
+   "cls": "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] fo",
+   "color": "rgb(30, 12, 52)",
+   "ratio": 1.17,
+   "th": 4.5,
+   "tag": "SPAN"
+  }
+ ],
+ "/legal": [
+  {
+   "text": "Conditions Générales de Vente (CGV) – KDMARCH",
+   "cls": "text-2xl font-bold mb-2",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1,
+   "th": 3,
+   "tag": "H2"
+  },
+  {
+   "text": "Version :",
+   "cls": "px-3 py-1.5 rounded-full bg-white/[0.04] text-white/70 border border-w",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.1,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "PRIMACOP INTERNATIONAL BUSINESS, enseigne KDM",
+   "cls": "text-white/70 text-sm leading-relaxed mb-2",
+   "color": "rgb(42, 16, 69)",
+   "ratio": 1.05,
+   "th": 4.5,
+   "tag": "P"
+  }
+ ]
+}

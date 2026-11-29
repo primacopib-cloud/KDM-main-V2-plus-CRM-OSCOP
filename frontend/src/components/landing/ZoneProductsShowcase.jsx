@@ -202,7 +202,7 @@ export const ZoneProductsShowcase = ({ audience = 'pro' }) => {
                           {p.price_ht_cents == null && <span className="text-[10px] font-normal" style={{ color: 'rgba(247,242,233,0.5)' }}>{i18n.t('landing.a_partir_de', 'à partir de')} </span>}
                           {promo > 0 ? (
                             <>
-                              <span className="line-through font-normal mr-1.5" style={{ color: 'rgba(247,242,233,0.45)' }}>{(cents / 100).toFixed(2)} €</span>
+                              <span className="line-through font-normal mr-1.5" style={{ color: 'rgba(247,242,233,0.7)' }}>{(cents / 100).toFixed(2)} €</span>
                               <span style={{ color: '#8CC63E' }}>{((cents * (100 - promo)) / 10000).toFixed(2)} €</span>
                               <span className="text-[10px] font-normal" style={{ color: 'rgba(247,242,233,0.5)' }}> HT {isLolo ? i18n.t('landing.le_lot_de_3', 'le lot de 3') + ' ' : ''}{i18n.t('landing.avec_pass', 'avec PASS')}</span>
                             </>

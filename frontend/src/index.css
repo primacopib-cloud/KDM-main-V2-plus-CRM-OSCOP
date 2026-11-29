@@ -311,12 +311,17 @@ input:focus, select:focus, textarea:focus {
 .bg-red-500, .bg-red-600 { color: #FFFFFF !important; }
 
 /* === ON-DARK PANELS (violet) — restore true white text ============= */
-/* Relevé global de contraste — texte secondaire trop faible sur fond violet */
-.text-white\/30 { color: rgba(255,255,255,0.55) !important; }
-.text-white\/35 { color: rgba(255,255,255,0.58) !important; }
-.text-white\/40 { color: rgba(255,255,255,0.62) !important; }
-.text-white\/45 { color: rgba(255,255,255,0.65) !important; }
-.text-white\/50 { color: rgba(255,255,255,0.68) !important; }
+/* Relevé global de contraste — texte secondaire trop faible sur fond violet.
+   Audit WCAG 2026-11-29 : seuils relevés (AA ≥ 4.5 sur violet #2A1045 ≈ opacité 0.72+). */
+.text-white\/30 { color: rgba(255,255,255,0.72) !important; }
+.text-white\/35 { color: rgba(255,255,255,0.74) !important; }
+.text-white\/40 { color: rgba(255,255,255,0.76) !important; }
+.text-white\/45 { color: rgba(255,255,255,0.78) !important; }
+.text-white\/50 { color: rgba(255,255,255,0.80) !important; }
+/* Ivoire faible (site clair/public) — idem */
+.text-\[\#F7F2E9\]\/30, .text-\[\#F7F2E9\]\/35, .text-\[\#F7F2E9\]\/40, .text-\[\#F7F2E9\]\/45, .text-\[\#F7F2E9\]\/50 {
+  color: rgba(247,242,233,0.80) !important;
+}
 .text-white\/55 { color: rgba(255,255,255,0.72) !important; }
 .text-white\/60 { color: rgba(255,255,255,0.75) !important; }
 .text-gray-400, .text-gray-500, .text-slate-400, .text-slate-500, .text-zinc-400, .text-zinc-500 {
@@ -480,11 +485,14 @@ img[src*="kdmarche-pro"]:not(.no-logo-chip), img[src*="oscop"]:not(.no-logo-chip
 .on-light .text-slate-800, .on-light .text-gray-800 { color: #1e293b !important; }
 .on-light .text-slate-900, .on-light .text-gray-900 { color: #0f172a !important; }
 .on-light .text-\[\#2A1045\], .on-light.text-\[\#2A1045\] { color: #2A1045 !important; }
-/* Texte sombre lisible sur tous les fonds dorés/jaunes (boutons, badges, onglets) */
+/* Texte sombre lisible sur tous les fonds dorés/jaunes (boutons, badges, onglets)
+   — inclut les DÉGRADÉS Tailwind d'or (from-[#FFD700], from-[#E9CF8E], from-[#D9B35A]…) */
 .bg-\[\#D9B35A\], .bg-\[\#F2D07A\], .bg-\[\#D4AF37\], .bg-\[\#E6C25A\],
 .bg-amber-400, .bg-amber-500, .bg-yellow-400, .bg-yellow-500,
+[class*="from-[#FFD700]"], [class*="from-[#E9CF8E]"], [class*="from-[#D9B35A]"], [class*="from-[#D4AF37]"],
 .bg-\[\#D9B35A\] *, .bg-\[\#F2D07A\] *, .bg-\[\#D4AF37\] *, .bg-\[\#E6C25A\] *,
-.bg-amber-400 *, .bg-amber-500 *, .bg-yellow-400 *, .bg-yellow-500 * {
+.bg-amber-400 *, .bg-amber-500 *, .bg-yellow-400 *, .bg-yellow-500 *,
+[class*="from-[#FFD700]"] *, [class*="from-[#E9CF8E]"] *, [class*="from-[#D9B35A]"] *, [class*="from-[#D4AF37]"] * {
   color: #2A1045 !important;
 }
 .on-light .text-\[\#4a1776\] { color: #4a1776 !important; }

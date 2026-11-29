@@ -92,8 +92,8 @@ export const TerritoryMap = ({ zone, onSelect, showAll = false }) => {
       {/* Étiquettes de bassins */}
       {bassin === 'ALL' && (
         <>
-          <text x="200" y="38" fontSize="13" fill="rgba(247,242,233,0.45)" textAnchor="middle" letterSpacing="3">ANTILLES · GUYANE</text>
-          <text x="855" y="38" fontSize="13" fill="rgba(247,242,233,0.45)" textAnchor="middle" letterSpacing="3">OCÉAN INDIEN</text>
+          <text x="200" y="38" fontSize="13" fill="rgba(247,242,233,0.72)" textAnchor="middle" letterSpacing="3">ANTILLES · GUYANE</text>
+          <text x="855" y="38" fontSize="13" fill="rgba(247,242,233,0.72)" textAnchor="middle" letterSpacing="3">OCÉAN INDIEN</text>
           <text x="530" y="410" fontSize="12" fill="rgba(140,198,62,0.45)" textAnchor="middle" letterSpacing="3">PAYS & TERRITOIRES PARTENAIRES DU MONDE</text>
         </>
       )}
@@ -165,10 +165,10 @@ export const TerritoryMap = ({ zone, onSelect, showAll = false }) => {
       })}
     </svg>
     </div>
-    <p className="absolute bottom-2 right-4 text-[10px]" style={{ color: 'rgba(247,242,233,0.35)' }}>
+    <p className="absolute bottom-2 right-4 text-[10px]" style={{ color: 'rgba(247,242,233,0.72)' }}>
       {i18n.t('landing.map_hint', 'Cliquez sur un territoire pour découvrir ses produits')}
     </p>
-    <div className="absolute bottom-2 left-4 flex items-center gap-3 text-[10px]" data-testid="map-legend" style={{ color: 'rgba(247,242,233,0.45)' }}>
+    <div className="absolute bottom-2 left-4 flex items-center gap-3 text-[10px]" data-testid="map-legend" style={{ color: 'rgba(247,242,233,0.78)' }}>
       <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: '#D9B35A' }} /> Outre-mer O'SCOP</span>
       <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{ background: '#8CC63E' }} /> Pays & territoires du monde</span>
     </div>
