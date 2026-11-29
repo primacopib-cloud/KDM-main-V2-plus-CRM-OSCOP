@@ -1,0 +1,138 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Building2, Upload, Loader2, CheckCircle2, ShieldCheck, ArrowLeft } from 'lucide-react';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+const FILIERES = ['Alimentaire & épicerie', 'Fruits & légumes', 'Boissons', 'Hygiène & entretien',
+  'Artisanat & fabrication locale', 'Services', 'Autre'];
+
+export default function PartnerApplyPage() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ siret: '', raison_sociale: '', filiere: FILIERES[0], catalogue: '' });
+  const [files, setFiles] = useState({ kbis: null, urssaf: null });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [done, setDone] = useState(null);
+
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const siretClean = form.siret.replace(/\s/g, '');
+  const siretOk = /^\d{14}$/.test(siretClean);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    setError(null);
+    if (!siretOk) { setError('SIRET invalide — 14 chiffres sans espaces.'); return; }
+    if (!files.kbis || !files.urssaf) { setError('Kbis et attestation URSSAF sont obligatoires.'); return; }
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append('siret', siretClean);
+      fd.append('raison_sociale', form.raison_sociale);
+      fd.append('filiere', form.filiere);
+      fd.append('catalogue', form.catalogue);
+      fd.append('kbis', files.kbis);
+      fd.append('urssaf', files.urssaf);
+      const r = await fetch(`${API}/api/partners/apply`, { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || 'Envoi impossible — réessayez.');
+      setDone(d);
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  };
+
+  const inputCls = 'w-full h-11 rounded-xl bg-white/10 border border-white/15 px-3 text-sm text-white placeholder-white/30 focus:border-[#D9B35A] focus:outline-none';
+
+  return (
+    <div data-testid="partner-apply-page" className="min-h-screen py-10 px-4 text-white"
+      style={{ background: 'linear-gradient(180deg, #1F0A33 0%, #2A1045 55%, #1F0A33 100%)' }}>
+      <div className="max-w-xl mx-auto">
+        <button type="button" onClick={() => navigate('/')} data-testid="partner-back"
+          className="flex items-center gap-1.5 text-xs text-white/50 hover:text-white mb-6 transition-colors">
+          <ArrowLeft size={14} /> Retour à l'accueil
+        </button>
+        {!done ? (
+          <>
+            <div className="text-center mb-6">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-[#2A1045]"
+                style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+                <Building2 size={11} /> Portail Partenaires
+              </span>
+              <h1 className="text-2xl font-black mt-3" style={{ color: '#E9CF8E' }}>Devenir partenaire fournisseur</h1>
+              <p className="text-xs text-white/60 mt-2 leading-relaxed">
+                Rejoignez la centrale KDMARCHÉ × O'SCOP. Votre dossier passe par une
+                <b> vérification obligatoire</b> avant toute mise en ligne d'offre.
+              </p>
+            </div>
+            <form onSubmit={submit} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 space-y-4">
+              <div>
+                <label className="text-[11px] font-bold text-white/70 block mb-1">SIRET (14 chiffres) *</label>
+                <input value={form.siret} onChange={(e) => set('siret', e.target.value.replace(/[^\d\s]/g, '').slice(0, 17))}
+                  data-testid="partner-siret" placeholder="903 459 139 00012" className={inputCls} required />
+                {form.siret && !siretOk && <p className="text-[10px] text-amber-300 mt-1">14 chiffres attendus</p>}
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-white/70 block mb-1">Raison sociale *</label>
+                <input value={form.raison_sociale} onChange={(e) => set('raison_sociale', e.target.value)}
+                  data-testid="partner-raison" placeholder="SARL Ti Fournil" className={inputCls} required />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-white/70 block mb-1">Filière d'activité *</label>
+                <select value={form.filiere} onChange={(e) => set('filiere', e.target.value)}
+                  data-testid="partner-filiere" className={`${inputCls} [color-scheme:dark]`}>
+                  {FILIERES.map((f) => <option key={f} value={f}>{f}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-white/70 block mb-1">Catalogue / tarifs (présentation)</label>
+                <textarea value={form.catalogue} onChange={(e) => set('catalogue', e.target.value)}
+                  data-testid="partner-catalogue" rows={3}
+                  placeholder="Gammes proposées, conditionnements, tarifs indicatifs…"
+                  className="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[#D9B35A] focus:outline-none" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {[['kbis', 'Kbis (PDF/image) *'], ['urssaf', 'Attestation URSSAF *']].map(([k, label]) => (
+                  <label key={k} className="rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-3 text-center cursor-pointer hover:border-[#D9B35A]/50 transition-colors block"
+                    data-testid={`partner-doc-${k}`}>
+                    <Upload size={16} className="mx-auto mb-1 text-[#D9B35A]" />
+                    <span className="text-[10px] font-bold text-white/70 block">{label}</span>
+                    <span className="text-[9px] text-white/40 block truncate mt-0.5">
+                      {files[k] ? files[k].name : 'Choisir un fichier (max 10 Mo)'}
+                    </span>
+                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden"
+                      data-testid={`partner-file-${k}`}
+                      onChange={(e) => setFiles((f) => ({ ...f, [k]: e.target.files?.[0] || null }))} />
+                  </label>
+                ))}
+              </div>
+              {error && <p data-testid="partner-error" className="text-[11px] text-red-300">⚠ {error}</p>}
+              <button type="submit" disabled={busy} data-testid="partner-submit"
+                className="w-full h-11 rounded-full text-sm font-black text-[#2A1045] disabled:opacity-50 flex items-center justify-center gap-2"
+                style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+                {busy ? <Loader2 size={15} className="animate-spin" /> : <ShieldCheck size={15} />}
+                Soumettre ma candidature
+              </button>
+              <p className="text-[9.5px] text-white/40 text-center leading-snug">
+                Vos documents restent confidentiels et ne servent qu'à la vérification du dossier.
+              </p>
+            </form>
+          </>
+        ) : (
+          <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-6 text-center" data-testid="partner-success">
+            <CheckCircle2 size={36} className="mx-auto text-emerald-300 mb-3" />
+            <h2 className="text-lg font-black text-emerald-200">Dossier {done.ref} reçu !</h2>
+            <p className="text-xs text-white/70 mt-2 leading-relaxed">{done.message}</p>
+            <p className="text-[10px] text-white/45 mt-3">Référence CMC : siret-{siretClean} — statut PARTENAIRE_EXTERNE</p>
+            <button type="button" onClick={() => navigate('/')} data-testid="partner-done-home"
+              className="mt-5 px-6 h-10 rounded-full text-xs font-bold text-[#2A1045]"
+              style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+              Retour à l'accueil
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

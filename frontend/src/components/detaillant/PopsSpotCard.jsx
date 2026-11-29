@@ -66,6 +66,7 @@ export const PopsSpotCard = ({ onCreditsChanged }) => {
             <p className="text-[11px] font-bold">{st.label}</p>
             <p className="text-[9.5px] opacity-70 truncate">
               {(spot.duration_ms / 1000).toFixed(0)} s — {spot.credits_charged} crédits
+              {spot.status === 'ACTIVE' ? ` — ${spot.views || 0} lecture${(spot.views || 0) > 1 ? 's' : ''}` : ''}
               {spot.status === 'REJECTED' && spot.reject_reason ? ` — ${spot.reject_reason}` : ''}
             </p>
           </div>

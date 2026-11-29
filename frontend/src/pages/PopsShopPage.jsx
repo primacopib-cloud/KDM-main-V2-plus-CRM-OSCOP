@@ -83,7 +83,10 @@ export default function PopsShopPage() {
               <Share2 className="w-3.5 h-3.5" /> Partager
             </a>
             {spot && (
-              <button type="button" onClick={() => setSpotOpen(true)} data-testid="pops-shop-spot-btn"
+              <button type="button" onClick={() => {
+                setSpotOpen(true);
+                fetch(`${process.env.REACT_APP_BACKEND_URL}/api/pops-spot/${spot.url.split('/').pop()}/view`, { method: 'POST' }).catch(() => {});
+              }} data-testid="pops-shop-spot-btn"
                 className="inline-flex items-center gap-1.5 px-4 h-8 rounded-full text-xs font-bold text-[#1F0A33] transition-all hover:brightness-110"
                 style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                 <PlayCircle className="w-3.5 h-3.5" /> Regarder le spot

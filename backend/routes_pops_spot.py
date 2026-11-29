@@ -127,6 +127,16 @@ async def _stream_spot(spot, range_header: str | None):
     return Response(content=data, media_type=ctype, headers=headers)
 
 
+@pops_spot_router.post("/pops-spot/{spot_id}/view")
+async def pops_spot_view(spot_id: str):
+    """Compteur de lectures (appelé à l'ouverture de la modale spot sur la boutique)."""
+    db = get_database()
+    await db.pops_spots.update_one(
+        {"id": spot_id, "status": "ACTIVE"},
+        {"$inc": {"views": 1}, "$set": {"last_viewed_at": datetime.now(timezone.utc).isoformat()}})
+    return {"ok": True}
+
+
 @pops_spot_router.get("/pops-spot/video/{spot_id}")
 async def pops_spot_video(spot_id: str, request: Request):
     db = get_database()
