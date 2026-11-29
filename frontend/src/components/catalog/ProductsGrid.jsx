@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Loader2, Package, Plus, Play, Lock, ChevronLeft, ChevronRight, X, MessageSquarePlus, Heart, BellRing, Timer } from 'lucide-react';
+import { Loader2, Package, Plus, Play, Lock, ChevronLeft, ChevronRight, X, MessageSquarePlus, Heart, BellRing, Timer, BadgeCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { getAuthHeaders, getSessionToken } from '../../services/http';
 import { tData } from '@/i18n/tData';
@@ -283,6 +283,11 @@ export const ProductsGrid = ({ products, cart, cartLoading, handleAddToCart, ini
                   </b>
                 </div>
               </div>
+              {product.supplier_verified && (
+                <div className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-emerald-300 bg-emerald-400/15 border border-emerald-400/30" data-testid={`verified-badge-${product.sku}`}>
+                  <BadgeCheck className="w-3 h-3" /> Partenaire vérifié
+                </div>
+              )}
               {product.sale_model === 'OSCOP_DIRECT_RESALE' && product.oscop_price_ht_cents > 0 && (
                 <Button
                   size="sm"

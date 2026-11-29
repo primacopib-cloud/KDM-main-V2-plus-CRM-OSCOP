@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Store, Coins, Package, BadgeCheck, ArrowLeft } from 'lucide-react';
+import { Store, Coins, Package, BadgeCheck, ArrowLeft, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { detaillantAPI } from '../services/api.detaillant';
 import { authAPI } from '../services/api';
@@ -141,7 +141,7 @@ export default function DetaillantSpacePage() {
 
         <PopsSpotCard onCreditsChanged={load} />
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3" data-testid="dt-kpi-credits">
             <Coins className="w-4 h-4 text-[#D9B35A]" />
             <p className="text-lg font-bold mt-1">{info.credits}</p>
@@ -154,6 +154,11 @@ export default function DetaillantSpacePage() {
                 </button>
               ))}
             </div>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3" data-testid="dt-kpi-views">
+            <Eye className="w-4 h-4 text-[#D9B35A]" />
+            <p className="text-lg font-bold mt-1">{info.page_views || 0}</p>
+            <p className="text-[10px] text-white/50">Visites de votre vitrine</p>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3" data-testid="dt-kpi-offers">
             <Package className="w-4 h-4 text-[#D9B35A]" />

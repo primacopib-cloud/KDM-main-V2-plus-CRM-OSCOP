@@ -89,6 +89,7 @@ async def detaillant_profile(user: dict = Depends(require_roles("DETAILLANT"))):
     return {"profile": prof, "subscription_active": active,
             "subscription": sub,
             "credits": (account or {}).get("credits", 0),
+            "page_views": prof.get("page_views", 0),
             "offers_used_this_month": used,
             "included_offers": INCLUDED_OFFERS_PER_MONTH,
             "deposit_rate_pct": DEPOSIT_RATE_PCT,
@@ -235,6 +236,14 @@ async def pops_shop_page(detaillant_user_id: str):
                      "won_at": w.get("won_at"), "picked_up": bool(a.get("pickup_confirmed_at"))})
     followers = await db.detaillant_followers.count_documents({"detaillant_user_id": detaillant_user_id})
     return {"shop": prof, "lots": lots, "reviews": reviews, "sold": sold, "followers": followers}
+
+
+@detaillant_public_router.post("/shops/public/{detaillant_user_id}/view")
+async def pops_shop_view(detaillant_user_id: str):
+    """Compteur de visites de la page boutique (public, best-effort)."""
+    await db.detaillant_profiles.update_one(
+        {"user_id": detaillant_user_id}, {"$inc": {"page_views": 1}})
+    return {"ok": True}
 
 
 @detaillant_public_router.get("/shops/share/{detaillant_user_id}", response_class=HTMLResponse)

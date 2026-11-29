@@ -437,9 +437,14 @@ async def _build_product_response(product: dict, zone_code: str, price_visible: 
         gallery.insert(0, product["image_url"])
 
     cb_only = False
+    supplier_verified = False
     if product.get("supplier_id"):
         cb_only = bool(await db.vendors.find_one(
             {"id": product["supplier_id"], "cb_only_payment": True}, {"_id": 0, "id": 1}))
+        supplier_verified = bool(await db.supplier_applications.find_one(
+            {"status": "VALIDE", "$or": [{"id": product["supplier_id"]},
+                                          {"ref": product["supplier_id"]},
+                                          {"user_id": product["supplier_id"]}]}, {"_id": 0, "id": 1}))
 
     resp = ProductResponse(
         id=product["id"],
@@ -473,6 +478,7 @@ async def _build_product_response(product: dict, zone_code: str, price_visible: 
         seller_name=product.get("seller_name"),
         financing_eligible=product.get("financing_eligible"),
         cb_only_payment=cb_only,
+        supplier_verified=supplier_verified,
         oscop_price_ht_cents=product.get("oscop_price_ht_cents"),
         oscop_logistics_price_ht_cents=product.get("oscop_logistics_price_ht_cents"),
         oscop_vat_rate=product.get("oscop_vat_rate"),

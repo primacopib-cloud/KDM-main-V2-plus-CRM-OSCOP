@@ -8,7 +8,7 @@ const FILIERES = ['Alimentaire & épicerie', 'Fruits & légumes', 'Boissons', 'H
 
 export default function PartnerApplyPage() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ siret: '', raison_sociale: '', filiere: FILIERES[0], catalogue: '' });
+  const [form, setForm] = useState({ siret: '', raison_sociale: '', filiere: FILIERES[0], email: '', catalogue: '' });
   const [files, setFiles] = useState({ kbis: null, urssaf: null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -31,6 +31,7 @@ export default function PartnerApplyPage() {
       fd.append('raison_sociale', form.raison_sociale);
       fd.append('filiere', form.filiere);
       fd.append('catalogue', form.catalogue);
+    fd.append('email', form.email.trim());
       fd.append('kbis', files.kbis);
       fd.append('urssaf', files.urssaf);
       const r = await fetch(`${API}/api/partners/apply`, { method: 'POST', body: fd });
@@ -84,6 +85,12 @@ export default function PartnerApplyPage() {
                   data-testid="partner-filiere" className={`${inputCls} [color-scheme:dark]`}>
                   {FILIERES.map((f) => <option key={f} value={f}>{f}</option>)}
                 </select>
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-white/70 block mb-1">Email de contact *</label>
+                <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)}
+                  data-testid="partner-email" placeholder="contact@votre-entreprise.com" className={inputCls} required />
+                <p className="text-[10px] text-white/40 mt-1">Accusé de réception puis réponse de validation envoyés à cette adresse.</p>
               </div>
               <div>
                 <label className="text-[11px] font-bold text-white/70 block mb-1">Catalogue / tarifs (présentation)</label>

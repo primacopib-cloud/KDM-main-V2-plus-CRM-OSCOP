@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Timer, Package, ShoppingCart, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Timer, Package, ShoppingCart, Loader2, ChevronLeft, ChevronRight, BadgeCheck } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -123,6 +123,11 @@ export const ProductSheetModal = ({ product, onClose, onAddToCart, cartLoading }
                   {product.sale_model === 'OSCOP_DIRECT_RESALE' ? "O'SCOP — SCIC SAS OBJECTIF SCOP OUTREMER" : (product.seller_name || 'le partenaire vendeur référencé')}
                 </b>
               </span>
+              {product.supplier_verified && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-emerald-300 bg-emerald-400/15 border border-emerald-400/30" data-testid="product-sheet-verified-badge">
+                  <BadgeCheck className="w-3 h-3" /> Partenaire vérifié
+                </span>
+              )}
             </div>
             {product.description && (
               <p className="text-sm text-white/75 leading-relaxed" data-testid="product-sheet-description">

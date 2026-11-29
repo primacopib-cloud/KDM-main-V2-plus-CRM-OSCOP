@@ -168,6 +168,8 @@ class ProductResponse(BaseModel):
     oscop_logistics_price_ht_cents: Optional[int] = None
     oscop_vat_rate: Optional[float] = None
     oscop_logistics_available: Optional[bool] = None
+    # Badge « Partenaire vérifié » (fournisseur externe dont le dossier est VALIDE)
+    supplier_verified: bool = False
 
     class Config:
         from_attributes = True

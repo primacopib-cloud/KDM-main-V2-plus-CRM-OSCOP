@@ -19,6 +19,7 @@ export default function PopsShopPage() {
 
   useEffect(() => {
     apiCall(`/detaillant/shops/public/${userId}`).then(setData).catch(() => setError(true));
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/api/detaillant/shops/public/${userId}/view`, { method: 'POST' }).catch(() => {});
     if (isLogged) apiCall('/auctions/shops/follows').then((d) => setFollows(d.follows || [])).catch(() => {});
     apiCall(`/pops-spot/public/${userId}`).then((d) => setSpot(d?.spot || null)).catch(() => {});
   }, [userId, isLogged]);

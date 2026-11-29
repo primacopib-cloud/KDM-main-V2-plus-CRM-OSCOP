@@ -75,9 +75,55 @@ async def _notify_cmc_partner(db, partner: dict, event: str) -> None:
         "created_at": datetime.now(timezone.utc).isoformat()})
 
 
+EMAIL_RE = __import__("re").compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+async def _partner_email(db, partner: dict, kind: str) -> None:
+    """Accusé fournisseur : soumission (recu), validation (valide), refus (refuse)."""
+    from brevo_service import send_email, _wrap_html
+    to = partner.get("email")
+    if not to:
+        return
+    ref, rs = partner["ref"], partner["raison_sociale"]
+    if kind == "SOUMISSION":
+        subject = f"Candidature reçue — {ref} | KDMARCHÉ × O'SCOP"
+        body = (f"<p style='font-size:14px;'>Bonjour,</p>"
+                f"<p style='font-size:14px;'>Nous avons bien reçu la candidature de <strong>{rs}</strong> "
+                f"(SIRET {partner['siret']}, filière {partner['filiere']}). Votre dossier est "
+                f"<strong>en cours de vérification</strong> — aucune mise en ligne d'offre n'est possible avant validation.</p>"
+                f"<p style='font-size:14px;'>Référence à conserver : <strong>{ref}</strong>. "
+                f"Notre équipe partenariats vous recontacte sous 48 h ouvrées.</p>")
+        tag = "supplier-application-ack"
+    elif kind == "VALIDATION":
+        subject = f"Candidature validée — bienvenue, {rs} !"
+        body = (f"<p style='font-size:14px;'>Bonjour,</p>"
+                f"<p style='font-size:14px;'>Bonne nouvelle : le dossier de <strong>{rs}</strong> "
+                f"(réf. <strong>{ref}</strong>) est <strong style='color:#1E8449;'>validé</strong>. "
+                f"Vous êtes désormais <strong>Partenaire vérifié</strong> de la coopérative : "
+                f"notre équipe vous contactera très vite pour finaliser votre intégration et la mise en ligne de vos offres.</p>")
+        tag = "supplier-application-validated"
+    else:
+        subject = f"Votre candidature {ref} — réponse"
+        reason = f" Motif : {partner['reject_reason']}." if partner.get("reject_reason") else ""
+        body = (f"<p style='font-size:14px;'>Bonjour,</p>"
+                f"<p style='font-size:14px;'>Après étude, nous ne pouvons pas donner suite à la candidature de "
+                f"<strong>{rs}</strong> (réf. <strong>{ref}</strong>) pour le moment.{reason} "
+                f"Vous pourrez candidater à nouveau ultérieurement — merci de l'intérêt porté à la coopérative.</p>")
+        tag = "supplier-application-rejected"
+    try:
+        await send_email(to_email=to, to_name=rs, subject=subject,
+                         html_content=_wrap_html(subject.split("—")[0].strip(), body), tags=[tag])
+        await db.supplier_applications.update_one(
+            {"id": partner["id"]},
+            {"$set": {f"email_events.{kind.lower()}": datetime.now(timezone.utc).isoformat()}})
+    except Exception as exc:
+        logger.warning("Email fournisseur %s (%s) échoué: %s", ref, kind, exc)
+
+
 @partners_router.post("/partners/apply")
 async def partner_apply(
     siret: str = Form(...), raison_sociale: str = Form(...), filiere: str = Form(...),
+    email: str = Form(...),
     catalogue: str = Form(""), kbis: UploadFile = Form(...), urssaf: UploadFile = Form(...),
 ):
     siret = siret.replace(" ", "")
@@ -88,6 +134,9 @@ async def partner_apply(
         raise HTTPException(status_code=400, detail="Raison sociale requise.")
     if filiere not in FILIERES:
         raise HTTPException(status_code=400, detail="Filière d'activité inconnue.")
+    email = email.strip().lower()[:160]
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Adresse email invalide — nécessaire pour le suivi du dossier.")
     db = get_database()
     if await db.supplier_applications.find_one({"siret": siret, "status": {"$ne": "REFUSE"}}):
         raise HTTPException(status_code=409, detail="Un dossier existe déjà pour ce SIRET — notre équipe vous recontacte.")
@@ -109,13 +158,14 @@ async def partner_apply(
     ref = f"OSC-PART-{uuid.uuid4().hex[:8].upper()}"
     partner = {
         "id": str(uuid.uuid4()), "ref": ref, "siret": siret,
-        "raison_sociale": raison_sociale, "filiere": filiere,
+        "raison_sociale": raison_sociale, "filiere": filiere, "email": email,
         "catalogue_tarifs": catalogue.strip()[:4000], "docs": docs,
         "status": "EN_VERIFICATION", "statut_cmc": "PARTENAIRE_EXTERNE",
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     await db.supplier_applications.insert_one(partner)
     await _notify_cmc_partner(db, partner, "SOUMISSION")
+    await _partner_email(db, partner, "SOUMISSION")
     return {"ok": True, "ref": ref, "status": "EN_VERIFICATION",
             "message": "Dossier reçu — en cours de vérification. Aucune mise en ligne d'offre n'est possible avant validation."}
 
@@ -152,6 +202,7 @@ async def admin_partner_validate(partner_id: str, admin: dict = Depends(require_
         raise HTTPException(status_code=404, detail="Dossier introuvable ou déjà traité")
     partner = await db.supplier_applications.find_one({"id": partner_id}, {"_id": 0})
     await _notify_cmc_partner(db, partner, "VALIDATION")
+    await _partner_email(db, partner, "VALIDATION")
     return {"ok": True, "status": "VALIDE"}
 
 
@@ -166,4 +217,6 @@ async def admin_partner_reject(partner_id: str, reason: str = Body("", embed=Tru
                   "rejected_at": datetime.now(timezone.utc).isoformat()}})
     if not res.matched_count:
         raise HTTPException(status_code=404, detail="Dossier introuvable ou déjà traité")
+    partner = await db.supplier_applications.find_one({"id": partner_id}, {"_id": 0})
+    await _partner_email(db, partner, "REFUS")
     return {"ok": True, "status": "REFUSE"}
