@@ -5,10 +5,14 @@ import { Building2, Upload, Loader2, CheckCircle2, ShieldCheck, ArrowLeft } from
 const API = process.env.REACT_APP_BACKEND_URL;
 const FILIERES = ['Alimentaire & épicerie', 'Fruits & légumes', 'Boissons', 'Hygiène & entretien',
   'Artisanat & fabrication locale', 'Services', 'Autre'];
+const TYPES = [
+  { value: 'FOURNISSEUR_LOLODRIVE_PRO', label: 'Fournisseur LOLODRIVE Pro' },
+  { value: 'REPONDEUR_COOPACT', label: "Répondeur COOP'ACT" },
+];
 
 export default function PartnerApplyPage() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ siret: '', raison_sociale: '', filiere: FILIERES[0], email: '', catalogue: '' });
+  const [form, setForm] = useState({ siret: '', raison_sociale: '', filiere: FILIERES[0], email: '', telephone: '', type_partenariat: TYPES[0].value, catalogue: '' });
   const [files, setFiles] = useState({ kbis: null, urssaf: null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -31,7 +35,9 @@ export default function PartnerApplyPage() {
       fd.append('raison_sociale', form.raison_sociale);
       fd.append('filiere', form.filiere);
       fd.append('catalogue', form.catalogue);
-    fd.append('email', form.email.trim());
+      fd.append('email', form.email.trim());
+      fd.append('telephone', form.telephone.trim());
+      fd.append('type_partenariat', form.type_partenariat);
       fd.append('kbis', files.kbis);
       fd.append('urssaf', files.urssaf);
       const r = await fetch(`${API}/api/partners/apply`, { method: 'POST', body: fd });
@@ -87,11 +93,25 @@ export default function PartnerApplyPage() {
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-bold text-white/70 block mb-1">Email de contact *</label>
-                <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)}
-                  data-testid="partner-email" placeholder="contact@votre-entreprise.com" className={inputCls} required />
-                <p className="text-[10px] text-white/40 mt-1">Accusé de réception puis réponse de validation envoyés à cette adresse.</p>
+                <label className="text-[11px] font-bold text-white/70 block mb-1">Type de partenariat *</label>
+                <select value={form.type_partenariat} onChange={(e) => set('type_partenariat', e.target.value)}
+                  data-testid="partner-type" className={`${inputCls} [color-scheme:dark]`}>
+                  {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                </select>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[11px] font-bold text-white/70 block mb-1">Email de contact *</label>
+                  <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)}
+                    data-testid="partner-email" placeholder="contact@votre-entreprise.com" className={inputCls} required />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-white/70 block mb-1">Téléphone *</label>
+                  <input type="tel" value={form.telephone} onChange={(e) => set('telephone', e.target.value)}
+                    data-testid="partner-telephone" placeholder="+590 690 00 00 00" className={inputCls} required />
+                </div>
+              </div>
+              <p className="text-[10px] text-white/40 -mt-2">Accusé de réception puis réponse de validation envoyés à l'email de contact.</p>
               <div>
                 <label className="text-[11px] font-bold text-white/70 block mb-1">Catalogue / tarifs (présentation)</label>
                 <textarea value={form.catalogue} onChange={(e) => set('catalogue', e.target.value)}

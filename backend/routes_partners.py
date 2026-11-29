@@ -23,6 +23,11 @@ partners_router = APIRouter(prefix="/api", tags=["partners"])
 FILIERES = ["Alimentaire & épicerie", "Fruits & légumes", "Boissons", "Hygiène & entretien",
             "Artisanat & fabrication locale", "Services", "Autre"]
 MAX_DOC = 10 * 1024 * 1024
+# Types de partenariat → secret de signature webhook CMC dédié (variables d'env, jamais en clair ici)
+PARTNERSHIP_TYPES = {
+    "FOURNISSEUR_LOLODRIVE_PRO": "LOLODRIVE_PARTNER_SECRET",
+    "REPONDEUR_COOPACT": "COOPACT_PARTNER_SECRET",
+}
 
 
 def _luhn_siret(siret: str) -> bool:
@@ -53,11 +58,15 @@ async def _notify_cmc_partner(db, partner: dict, event: str) -> None:
         "kind": "PARTENAIRE_EXTERNE", "event": event,
         "partner_ref": partner["ref"], "siret_id": f"siret-{partner['siret']}",
         "raison_sociale": partner["raison_sociale"], "filiere": partner["filiere"],
+        "type_partenariat": partner.get("type_partenariat"),
         "statut": "PARTENAIRE_EXTERNE", "dossier_statut": partner["status"],
         "occurred_at": datetime.now(timezone.utc).isoformat(),
     }
     try:
-        secret = os.environ.get("CENTRALE_SYNC_SECRET", "")
+        # Secret de signature dédié au type de partenariat (LOLODRIVE_PARTNER_SECRET / COOPACT_PARTNER_SECRET),
+        # repli sur CENTRALE_SYNC_SECRET si non configuré.
+        env_key = PARTNERSHIP_TYPES.get(partner.get("type_partenariat"), "")
+        secret = os.environ.get(env_key, "") or os.environ.get("CENTRALE_SYNC_SECRET", "")
         body = json.dumps(payload, ensure_ascii=False).encode()
         sig = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
         async with httpx.AsyncClient(timeout=15) as c:
@@ -123,7 +132,7 @@ async def _partner_email(db, partner: dict, kind: str) -> None:
 @partners_router.post("/partners/apply")
 async def partner_apply(
     siret: str = Form(...), raison_sociale: str = Form(...), filiere: str = Form(...),
-    email: str = Form(...),
+    email: str = Form(...), type_partenariat: str = Form(...), telephone: str = Form(""),
     catalogue: str = Form(""), kbis: UploadFile = Form(...), urssaf: UploadFile = Form(...),
 ):
     siret = siret.replace(" ", "")
@@ -137,6 +146,9 @@ async def partner_apply(
     email = email.strip().lower()[:160]
     if not EMAIL_RE.match(email):
         raise HTTPException(status_code=400, detail="Adresse email invalide — nécessaire pour le suivi du dossier.")
+    if type_partenariat not in PARTNERSHIP_TYPES:
+        raise HTTPException(status_code=400, detail="Type de partenariat inconnu.")
+    telephone = telephone.strip()[:30]
     db = get_database()
     if await db.supplier_applications.find_one({"siret": siret, "status": {"$ne": "REFUSE"}}):
         raise HTTPException(status_code=409, detail="Un dossier existe déjà pour ce SIRET — notre équipe vous recontacte.")
@@ -159,6 +171,7 @@ async def partner_apply(
     partner = {
         "id": str(uuid.uuid4()), "ref": ref, "siret": siret,
         "raison_sociale": raison_sociale, "filiere": filiere, "email": email,
+        "telephone": telephone, "type_partenariat": type_partenariat,
         "catalogue_tarifs": catalogue.strip()[:4000], "docs": docs,
         "status": "EN_VERIFICATION", "statut_cmc": "PARTENAIRE_EXTERNE",
         "created_at": datetime.now(timezone.utc).isoformat(),

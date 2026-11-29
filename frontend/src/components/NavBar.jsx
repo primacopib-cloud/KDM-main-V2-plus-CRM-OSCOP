@@ -202,6 +202,13 @@ const NavBar = ({ variant = 'default' }) => {
               </>
             ) : (
               <div className="flex items-center gap-2">
+                <Link to="/devenir-partenaire">
+                  <button data-testid="nav-partner-cta" className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[#2A1045] transition-transform hover:scale-[1.03]"
+                    style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+                    <Building2 className="w-3.5 h-3.5" />
+                    <span className="hidden lg:inline">Devenir partenaire</span>
+                  </button>
+                </Link>
                 <Link to="/connexion">
                   <button className="btn-ghost inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium">
                     <LogIn className="w-3.5 h-3.5" />
@@ -267,6 +274,15 @@ const NavBar = ({ variant = 'default' }) => {
                 );
               })}
             </nav>
+
+            {!isAuthenticated && (
+              <Link to="/devenir-partenaire" onClick={() => setIsMobileMenuOpen(false)}
+                data-testid="nav-partner-cta-mobile"
+                className="mt-3 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-[#2A1045]"
+                style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+                <Building2 className="w-4 h-4" /> Devenir partenaire fournisseur
+              </Link>
+            )}
 
             {isAuthenticated && (nav.dropdown.buyer.length > 0 || nav.dropdown.admin.length > 0) && (
               <>

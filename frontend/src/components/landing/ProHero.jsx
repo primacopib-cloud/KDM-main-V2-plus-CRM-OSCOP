@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import { ArrowRight, FileSearch, Info } from 'lucide-react';
+import { ArrowRight, FileSearch, Info, Building2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { trackCta } from '../../services/ctaTracking';
 import { BackToShowcase } from '../BackToShowcase';
@@ -38,6 +38,12 @@ export const ProHero = () => {
               className="btn-ghost inline-flex items-center gap-2 rounded-[14px] px-4 py-3 text-sm font-semibold"
               data-testid="hero-cta-catalogue-pro">
               {t('pro.cta_catalogue')} <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link to="/devenir-partenaire" onClick={() => trackCta('hero_devenir_partenaire')}
+              className="inline-flex items-center gap-2 rounded-[14px] px-4 py-3 text-sm font-bold text-[#2A1045] transition-transform hover:scale-[1.03]"
+              style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}
+              data-testid="hero-cta-devenir-partenaire">
+              <Building2 className="w-4 h-4" /> Devenir partenaire fournisseur
             </Link>
           </div>
         </div>
