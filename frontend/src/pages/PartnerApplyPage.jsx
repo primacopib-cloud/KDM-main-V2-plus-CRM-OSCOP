@@ -1,13 +1,21 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Upload, Loader2, CheckCircle2, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { Building2, Upload, Loader2, CheckCircle2, ShieldCheck, ArrowLeft, Store, Gavel, Check } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const FILIERES = ['Alimentaire & épicerie', 'Fruits & légumes', 'Boissons', 'Hygiène & entretien',
   'Artisanat & fabrication locale', 'Services', 'Autre'];
 const TYPES = [
-  { value: 'FOURNISSEUR_LOLODRIVE_PRO', label: 'Fournisseur LOLODRIVE Pro' },
-  { value: 'REPONDEUR_COOPACT', label: "Répondeur COOP'ACT" },
+  {
+    value: 'FOURNISSEUR_LOLODRIVE_PRO', label: 'Fournisseur LOLODRIVE Pro', icon: Store,
+    desc: 'Vendez vos produits aux particuliers via les drives et magasins LOLODRIVE.',
+    accent: '#8CC63E',
+  },
+  {
+    value: 'REPONDEUR_COOPACT', label: "Répondeur COOP'ACT", icon: Gavel,
+    desc: "Répondez aux appels d'offres des acheteurs professionnels en salle COOP'ACT.",
+    accent: '#D9B35A',
+  },
 ];
 
 export default function PartnerApplyPage() {
@@ -93,11 +101,35 @@ export default function PartnerApplyPage() {
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-bold text-white/70 block mb-1">Type de partenariat *</label>
-                <select value={form.type_partenariat} onChange={(e) => set('type_partenariat', e.target.value)}
-                  data-testid="partner-type" className={`${inputCls} [color-scheme:dark]`}>
-                  {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-                </select>
+                <label className="text-[11px] font-bold text-white/70 block mb-1.5">Type de partenariat *</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Type de partenariat">
+                  {TYPES.map((t) => {
+                    const active = form.type_partenariat === t.value;
+                    const Icon = t.icon;
+                    return (
+                      <button key={t.value} type="button" role="radio" aria-checked={active}
+                        onClick={() => set('type_partenariat', t.value)}
+                        data-testid={`partner-type-${t.value === 'FOURNISSEUR_LOLODRIVE_PRO' ? 'lolodrive' : 'coopact'}`}
+                        className={`relative text-left rounded-2xl border-2 p-4 transition-all duration-200 ${
+                          active
+                            ? 'border-[#D9B35A] bg-[#D9B35A]/[0.08] shadow-[0_0_0_1px_#D9B35A]'
+                            : 'border-white/12 bg-white/[0.03] hover:border-white/30 hover:bg-white/[0.05]'
+                        }`}>
+                        {active && (
+                          <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#D9B35A] flex items-center justify-center">
+                            <Check size={12} className="text-[#2A1045]" strokeWidth={3.5} />
+                          </span>
+                        )}
+                        <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl mb-2"
+                          style={{ background: `${t.accent}22`, color: t.accent }}>
+                          <Icon size={18} />
+                        </span>
+                        <p className={`text-[12.5px] font-bold leading-snug ${active ? 'text-[#E9CF8E]' : 'text-white/85'}`}>{t.label}</p>
+                        <p className="text-[10px] text-white/50 leading-snug mt-1">{t.desc}</p>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
