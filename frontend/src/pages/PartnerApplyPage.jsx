@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Upload, Loader2, CheckCircle2, ShieldCheck, ArrowLeft, Store, Gavel, Check, HelpCircle } from 'lucide-react';
+import { Building2, Upload, Loader2, CheckCircle2, ShieldCheck, ArrowLeft, Store, Gavel, Check, HelpCircle, Search } from 'lucide-react';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '../components/ui/hover-card';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -26,10 +26,31 @@ export default function PartnerApplyPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [done, setDone] = useState(null);
+  const [showTrack, setShowTrack] = useState(false);
+  const [track, setTrack] = useState({ ref: '', email: '' });
+  const [trackBusy, setTrackBusy] = useState(false);
+  const [trackResult, setTrackResult] = useState(null);
+  const [trackError, setTrackError] = useState(null);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const siretClean = form.siret.replace(/\s/g, '');
   const siretOk = /^\d{14}$/.test(siretClean);
+
+  const lookup = async (e) => {
+    e.preventDefault();
+    if (trackBusy) return;
+    setTrackError(null); setTrackResult(null); setTrackBusy(true);
+    try {
+      const q = new URLSearchParams({ ref: track.ref.trim(), email: track.email.trim() });
+      const r = await fetch(`${API}/api/partners/track?${q}`);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || 'Recherche impossible — réessayez.');
+      setTrackResult(d);
+    } catch (err) {
+      setTrackError(err.message);
+    }
+    setTrackBusy(false);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -204,6 +225,51 @@ export default function PartnerApplyPage() {
                 Vos documents restent confidentiels et ne servent qu'à la vérification du dossier.
               </p>
             </form>
+
+            {/* Suivi de dossier */}
+            <div className="mt-6 text-center">
+              <button type="button" onClick={() => setShowTrack((s) => !s)} data-testid="partner-track-toggle"
+                className="text-[11px] font-semibold text-[#E9CF8E]/90 hover:text-[#E9CF8E] underline decoration-dotted underline-offset-2 transition-colors">
+                {showTrack ? 'Masquer le suivi' : 'Déjà candidat ? Suivre mon dossier'}
+              </button>
+              {showTrack && (
+                <form onSubmit={lookup} className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-left" data-testid="partner-track-form">
+                  <p className="text-[11px] font-bold text-white/80 mb-2.5 flex items-center gap-1.5">
+                    <Search size={13} className="text-[#D9B35A]" /> Suivi de votre candidature
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input value={track.ref} onChange={(e) => setTrack((t) => ({ ...t, ref: e.target.value }))}
+                      data-testid="partner-track-ref" placeholder="Référence OSC-PART-…" className={inputCls} required />
+                    <input type="email" value={track.email} onChange={(e) => setTrack((t) => ({ ...t, email: e.target.value }))}
+                      data-testid="partner-track-email" placeholder="Email de contact" className={inputCls} required />
+                  </div>
+                  <button type="submit" disabled={trackBusy} data-testid="partner-track-submit"
+                    className="mt-3 w-full h-10 rounded-full text-xs font-black text-[#2A1045] disabled:opacity-50 flex items-center justify-center gap-2"
+                    style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+                    {trackBusy ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
+                    Consulter le statut
+                  </button>
+                  {trackError && <p data-testid="partner-track-error" className="text-[10.5px] text-red-300 mt-2">⚠ {trackError}</p>}
+                  {trackResult && (
+                    <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.04] p-3" data-testid="partner-track-result">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[12px] font-bold text-white/90">{trackResult.raison_sociale}</p>
+                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-black ${
+                          trackResult.status === 'VALIDE' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                          : trackResult.status === 'REFUSE' ? 'bg-red-500/15 text-red-300 border border-red-400/40'
+                          : 'bg-amber-500/15 text-amber-300 border border-amber-400/40'}`} data-testid="partner-track-status">
+                          {trackResult.status_label}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-white/55 mt-1.5 leading-snug">{trackResult.hint}</p>
+                      <p className="text-[9px] text-white/35 mt-2">
+                        {trackResult.ref}{trackResult.type_partenariat ? ` · ${trackResult.type_partenariat}` : ''} · déposé le {trackResult.created_at ? new Date(trackResult.created_at).toLocaleDateString('fr-FR') : '—'}
+                      </p>
+                    </div>
+                  )}
+                </form>
+              )}
+            </div>
           </>
         ) : (
           <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-6 text-center" data-testid="partner-success">
@@ -211,6 +277,13 @@ export default function PartnerApplyPage() {
             <h2 className="text-lg font-black text-emerald-200">Dossier {done.ref} reçu !</h2>
             <p className="text-xs text-white/70 mt-2 leading-relaxed">{done.message}</p>
             <p className="text-[10px] text-white/45 mt-3">Référence CMC : siret-{siretClean} — statut PARTENAIRE_EXTERNE</p>
+            <button type="button"
+              onClick={() => { setDone(null); setTrack({ ref: done.ref, email: form.email.trim() }); setShowTrack(true); setTimeout(() => document.querySelector('[data-testid="partner-track-submit"]')?.click(), 120); }}
+              data-testid="partner-done-track"
+              className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-xs font-bold text-[#2A1045]"
+              style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+              <Search size={13} /> Suivre mon dossier
+            </button>
             <button type="button" onClick={() => navigate('/')} data-testid="partner-done-home"
               className="mt-5 px-6 h-10 rounded-full text-xs font-bold text-[#2A1045]"
               style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>

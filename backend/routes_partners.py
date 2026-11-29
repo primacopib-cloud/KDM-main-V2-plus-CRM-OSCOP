@@ -183,6 +183,37 @@ async def partner_apply(
             "message": "Dossier reçu — en cours de vérification. Aucune mise en ligne d'offre n'est possible avant validation."}
 
 
+STATUS_PUBLIC = {
+    "EN_VERIFICATION": {"label": "En cours de vérification",
+                        "hint": "Notre équipe vérifie vos documents (Kbis, attestation URSSAF). Réponse sous 48 h ouvrées."},
+    "VALIDE": {"label": "Dossier validé — Partenaire vérifié",
+               "hint": "Bienvenue ! Notre équipe vous contacte pour finaliser votre intégration et la mise en ligne de vos offres."},
+    "REFUSE": {"label": "Candidature non retenue",
+               "hint": "Vous pourrez candidater à nouveau ultérieurement — merci de l'intérêt porté à la coopérative."},
+}
+
+
+@partners_router.get("/partners/track")
+async def partner_track(ref: str, email: str):
+    """Suivi public d'une candidature par référence OSC-PART + email de contact (sans connexion)."""
+    ref = (ref or "").strip().upper()
+    email = (email or "").strip().lower()
+    db = get_database()
+    p = await db.supplier_applications.find_one(
+        {"ref": ref, "email": email},
+        {"_id": 0, "ref": 1, "raison_sociale": 1, "status": 1, "filiere": 1,
+         "type_partenariat": 1, "created_at": 1, "validated_at": 1})
+    if not p:
+        raise HTTPException(status_code=404, detail="Aucun dossier trouvé pour cette référence et cet email.")
+    info = STATUS_PUBLIC.get(p["status"], {"label": p["status"], "hint": ""})
+    type_label = {"FOURNISSEUR_LOLODRIVE_PRO": "Fournisseur LOLODRIVE Pro",
+                  "REPONDEUR_COOPACT": "Répondeur COOP'ACT"}.get(p.get("type_partenariat"))
+    return {"ref": p["ref"], "raison_sociale": p["raison_sociale"], "status": p["status"],
+            "status_label": info["label"], "hint": info["hint"],
+            "filiere": p.get("filiere"), "type_partenariat": type_label,
+            "created_at": p.get("created_at"), "validated_at": p.get("validated_at")}
+
+
 @partners_router.get("/admin/partners")
 async def admin_partners(admin: dict = Depends(require_admin)):
     db = get_database()
