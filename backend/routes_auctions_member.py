@@ -599,7 +599,7 @@ async def accept_price(auction_id: str, user_id: str = Depends(get_current_user_
                           amount_tva=round(price_eur - ht, 2), amount_ttc=price_eur,
                           payment_method="CREDITS_COOPACT",
                           buyer={"email": user.get("email"), "name": winner["name"]},
-                          source="coopact_auction")
+                          source="coopact_auction", operation_type="auction")
     except Exception as exc:
         logging.getLogger(__name__).warning("Webhook CMC adjudication %s non déclenché: %s", auction_id, exc)
     return {"ok": True, "won": True, "price_eur": price_eur, "price_credits": price_credits}
