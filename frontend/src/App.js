@@ -164,6 +164,7 @@ import CoopactBrandPage from "./pages/CoopactBrandPage";
 import PaymentReturnPage from "./pages/PaymentReturnPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import SsoCmcPage from "./pages/SsoCmcPage";
+import SsoStartRelay from "./pages/SsoStartRelay";
 import PartnerApplyPage from "./pages/PartnerApplyPage";
 import GoogleAuthReturnPage from "./pages/GoogleAuthReturnPage";
 import StripeReconciliationPage from "./pages/StripeReconciliationPage";
@@ -237,6 +238,7 @@ function App() {
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/sso/cmc" element={<SsoCmcPage />} />
+          <Route path="/sso/start" element={<SsoStartRelay />} />
           <Route path="/devenir-partenaire" element={<PartnerApplyPage />} />
           <Route path="/auth/google/return" element={<GoogleAuthReturnPage />} />
           <Route path="/admin/stripe-reconciliation" element={<StripeReconciliationPage />} />
