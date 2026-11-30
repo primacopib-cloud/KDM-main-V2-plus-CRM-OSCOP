@@ -77,6 +77,129 @@ def _space_for(user: dict) -> str:
     return _SPACE_BY_ROLE.get(user.get("role") or "", "/espace-acheteur")
 
 
+# === SSO externe cmc-centrale.v1 — code à usage unique + state signé =============
+# La CMC appelle GET /sso/start (frontend) → le navigateur est redirigé ici vers
+# GET /api/sso/start : la Centrale demande un `code` à usage unique à la CMC (server→server),
+# mémorise un `state` HMAC (anti-CSRF) + la cible `next`, puis 303 vers la page d'autorisation CMC.
+# La CMC authentifie son utilisateur puis rappelle GET /api/sso/callback?code&state :
+# la Centrale échange le code contre l'identité (server→server, jamais dans l'URL),
+# rattache STRICTEMENT à un compte existant (aucune auto-création), pose la session, 303 vers /sso/cmc.
+
+SSO_PROTOCOL = "cmc-centrale.v1"
+STATE_TTL_SECONDS = 600
+CODE_EXCHANGE_PATH = "/api/sso/exchange"
+CODE_START_PATH = "/api/sso/start"
+
+
+def _sign_state(payload: dict) -> str:
+    b64 = base64.urlsafe_b64encode(json.dumps(payload, ensure_ascii=False).encode()).decode().rstrip("=")
+    sig = hmac.new(_secret().encode(), b64.encode(), hashlib.sha256).hexdigest()
+    return f"{b64}.{sig}"
+
+
+def _verify_state(state: str) -> dict:
+    try:
+        b64, sig = state.split(".", 1)
+        expect = hmac.new(_secret().encode(), b64.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, expect):
+            raise ValueError("bad state signature")
+        payload = json.loads(_b64d(b64))
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="State SSO invalide")
+    if abs(time.time() - float(payload.get("ts") or 0)) > STATE_TTL_SECONDS:
+        raise HTTPException(status_code=400, detail="State SSO expiré — recommencez depuis la CMC")
+    return payload
+
+
+def _sso_error_redirect(msg: str) -> RedirectResponse:
+    from urllib.parse import quote
+    return RedirectResponse(url=f"/sso/cmc?error={quote(msg)}", status_code=303)
+
+
+@cmc_router.get("/sso/start")
+async def cmc_sso_start(next: str = "/dashboard"):
+    """Démarre le SSO externe cmc-centrale.v1 : obtient un code de la CMC et redirige vers son autorisation."""
+    # Protection open-redirect : la cible doit être un chemin interne.
+    target = next if (next.startswith("/") and not next.startswith("//")) else "/dashboard"
+    try:
+        async with httpx.AsyncClient(timeout=12) as c:
+            r = await c.post(f"{CMC_BASE}{CODE_START_PATH}",
+                             json={"protocol": SSO_PROTOCOL, "redirect_uri": f"{CMC_BASE}{CODE_EXCHANGE_PATH}"},
+                             headers={"Content-Type": "application/json",
+                                      "X-Centrale-Signature": f"sha256={hmac.new(_secret().encode(), SSO_PROTOCOL.encode(), hashlib.sha256).hexdigest()}"})
+        data = r.json() if r.status_code < 300 else {}
+        authorize_url = data.get("authorize_url") or data.get("authorization_url")
+    except Exception as exc:
+        logger.warning("SSO start CMC indisponible: %s", exc)
+        authorize_url = None
+    state = _sign_state({"next": target, "ts": time.time(), "nonce": uuid.uuid4().hex[:12]})
+    if authorize_url:
+        sep = "&" if "?" in authorize_url else "?"
+        return RedirectResponse(url=f"{authorize_url}{sep}state={state}", status_code=303)
+    # La CMC n'a pas encore de broker de codes : repli explicite vers la page SSO CMC avec state signé.
+    return RedirectResponse(url=f"{CMC_BASE}/sso/login?protocol={SSO_PROTOCOL}&state={state}", status_code=303)
+
+
+@cmc_router.get("/sso/callback")
+async def cmc_sso_callback(code: str = "", state: str = "", token: str = ""):
+    """Retour de la CMC : échange le code à usage unique contre l'identité (server→server)."""
+    # Compat ascendante : ancien format opaque ?token=<b64>.<sig> (sans state).
+    if token and not code:
+        return await _legacy_sso_login(token)
+    payload = _verify_state(state)
+    if not code:
+        return _sso_error_redirect("Code SSO manquant")
+    target = payload.get("next") if (payload.get("next") or "").startswith("/") else "/dashboard"
+    try:
+        async with httpx.AsyncClient(timeout=12) as c:
+            r = await c.post(f"{CMC_BASE}{CODE_EXCHANGE_PATH}",
+                             json={"protocol": SSO_PROTOCOL, "code": code},
+                             headers={"Content-Type": "application/json",
+                                      "X-Centrale-Signature": f"sha256={hmac.new(_secret().encode(), code.encode(), hashlib.sha256).hexdigest()}"})
+        if r.status_code >= 300:
+            logger.warning("SSO callback — échange code refusé par la CMC (%s)", r.status_code)
+            return _sso_error_redirect("Code SSO invalide ou déjà utilisé")
+        identity = r.json()
+    except Exception as exc:
+        logger.warning("SSO callback — CMC injoignable: %s", exc)
+        return _sso_error_redirect("La CMC est injoignable — réessayez")
+    email = str(identity.get("email") or "").strip().lower()
+    if not email:
+        return _sso_error_redirect("Identité CMC incomplète (email manquant)")
+    return await _establish_sso_session(email, identity, target)
+
+
+async def _establish_sso_session(email: str, identity: dict, target: str):
+    """Rattache l'identité CMC à un compte Centrale EXISTANT (aucune auto-création), pose la session."""
+    db = get_database()
+    user = await db.users.find_one({"email": email})
+    if not user:
+        logger.warning("SSO CMC refusé — email inconnu: %s", email)
+        return _sso_error_redirect("Aucun compte Centrale pour cet associé — contactez la coopérative")
+    if user.get("suspended"):
+        return _sso_error_redirect("Compte suspendu — contactez la coopérative")
+    sync = {"cmc_synced_at": datetime.now(timezone.utc).isoformat(), "cmc_origin": True}
+    if identity.get("tariff"):
+        sync["cmc_tariff"] = str(identity["tariff"])[:60]
+    if identity.get("company") and not user.get("company_name"):
+        sync["company_name"] = str(identity["company"])[:120]
+    await db.users.update_one({"id": user["id"]}, {"$set": sync})
+    dest = target if target.startswith("/") else _space_for(user)
+    resp = RedirectResponse(url=f"/sso/cmc?next={dest}", status_code=303)
+    set_auth_cookie(resp, create_access_token({"sub": user["id"]}))
+    logger.info("SSO CMC (v1): %s connecté → %s", email, dest)
+    return resp
+
+
+async def _legacy_sso_login(token: str):
+    """Ancien format opaque /sso/login?token=... conservé pour compatibilité."""
+    payload = _verify_sso_token(token)
+    email = str(payload["email"]).strip().lower()
+    return await _establish_sso_session(email, payload, "")
+
+
 @cmc_router.get("/sso/login")
 async def cmc_sso_login(token: str):
     """Connexion automatique d'un associé arrivant depuis la CMC (compte + tarif associé)."""

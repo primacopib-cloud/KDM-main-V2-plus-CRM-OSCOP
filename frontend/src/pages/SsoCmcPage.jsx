@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { API, getAuthHeaders } from '../services/http';
 
+const CMC_BASE = 'https://cmc.objectifscopoutremer.com';
+
 export default function SsoCmcPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -12,6 +14,12 @@ export default function SsoCmcPage() {
   useEffect(() => {
     if (done.current) return;
     done.current = true;
+    // Erreur renvoyée par le callback serveur (code invalide, compte inconnu, CMC injoignable…)
+    const errParam = params.get('error');
+    if (errParam) {
+      setError(errParam);
+      return;
+    }
     (async () => {
       try {
         const r = await fetch(`${API}/auth/me`, { credentials: 'include', headers: getAuthHeaders() });
@@ -19,7 +27,7 @@ export default function SsoCmcPage() {
         const user = await r.json();
         localStorage.setItem('user', JSON.stringify(user));
         const next = params.get('next') || '/dashboard';
-        navigate(next.startsWith('/') ? next : '/dashboard', { replace: true });
+        navigate(next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard', { replace: true });
       } catch {
         setError('Votre session CMC n\'a pas pu être établie — reconnectez-vous depuis la CMC.');
       }
@@ -41,12 +49,18 @@ export default function SsoCmcPage() {
           <>
             <h1 className="text-xl font-semibold mb-2 text-red-300">Connexion impossible</h1>
             <p className="text-sm text-white/60 mb-4">{error}</p>
-            <button type="button" data-testid="sso-cmc-back"
-              onClick={() => navigate('/connexion', { replace: true })}
-              className="px-5 py-2.5 rounded-full text-sm font-bold text-[#2A1045]"
-              style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
-              Aller à la connexion
-            </button>
+            <div className="flex items-center justify-center gap-3 flex-wrap">
+              <a href={CMC_BASE} data-testid="sso-cmc-retry"
+                className="px-5 py-2.5 rounded-full text-sm font-bold text-[#2A1045] inline-block"
+                style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
+                Retourner à la CMC
+              </a>
+              <button type="button" data-testid="sso-cmc-back"
+                onClick={() => navigate('/connexion', { replace: true })}
+                className="px-5 py-2.5 rounded-full text-sm font-semibold text-white/80 border border-white/25 hover:bg-white/10 transition-colors">
+                Connexion Centrale
+              </button>
+            </div>
           </>
         )}
       </div>
