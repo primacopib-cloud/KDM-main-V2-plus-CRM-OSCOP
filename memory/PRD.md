@@ -4244,3 +4244,8 @@ Le contrat complet (fourni par l'utilisateur) impose un protocole très différe
 - notify_cmc_sale adaptateur conservant la signature des appelants ; routes_auctions_member.py passe operation_type='auction'.
 - Testé : snapshot conforme + signature valide, version 2 au 2e appel, HT+TVA≠TTC→INVALID sans HTTP, 503→suspension, livraison suivante suspendue.
 - ⚠️ Config à fournir en prod : CENTRALE_TARGET_URL (origine centrale), CRM_PUBLIC_URL (origine CMC), CENTRALE_SYNC_SECRET (≥32 octets). Liaison toujours inactive côté CMC (503) — à activer après validation croisée des 2 contrats. Aucune donnée historique supprimée, aucune banque/prestataire appelé.
+
+## 2026-11-29 — Config production CMC fournie (3 secrets configurés)
+- CENTRALE_TARGET_URL (41 chars, origine https://centrale.objectifscopoutremer.com — audience `aud` attendue), CRM_PUBLIC_URL (36 chars, https://cmc.objectifscopoutremer.com — issuer `iss` attendu) et CENTRALE_SYNC_SECRET (64 chars ≥ 32 octets, HMAC) tous configurés via secrets (slots test + live), chargés au démarrage du module cmc_sync.
+- Vérifié : /sso/start → 303 vers {CRM_PUBLIC_URL}/centrale/connexion?state=<64hex> + cookie cmc_sso_corr (Secure;HttpOnly;SameSite=None;Partitioned) ; issuer inconnu → 400 ; /sso/callback GET → 405 (contrat exige POST formulaire) ; POST sans token/state → 303 vers erreur.
+- Raccordement CMC opérationnel CÔTÉ CENTRALE. Reste l'activation côté CMC (validation croisée des 2 contrats + cases d'activation dans /centrale) — la liaison distante renvoie toujours 503 tant que la CMC n'a pas activé.
