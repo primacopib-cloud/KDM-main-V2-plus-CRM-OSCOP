@@ -50,6 +50,7 @@ def set_orders_database(database):
 from routes_catalog import get_current_user_catalog, get_user_org_context, check_price_access, get_selected_zone, ensure_member_active
 from routes_sale_model import build_roles_snapshot
 from role_guards import ensure_can_buy
+from charte_v33 import lot3_discount_cents
 
 # ============== ORDERS ==============
 
@@ -131,6 +132,31 @@ async def create_order(
         "created_at": datetime.utcnow(),
         "updated_at": datetime.utcnow(),
     }
+
+    # Remise Charte v3.3 « Lot de 3 » (-8 % par lot complet, si remise fournisseur >= 8 %)
+    lot3_total_discount = 0
+    lot3_items = []
+    for it in cart["items"]:
+        qty = int(it.get("quantity", 0))
+        if qty < 3:
+            continue
+        prod = await db.products.find_one(
+            {"$or": [{"id": it.get("product_id")}, {"sku": it.get("product_sku")}]},
+            {"_id": 0, "image_lot3": 1, "supplier_discount_pct": 1})
+        if not prod:
+            continue
+        disc = lot3_discount_cents(prod, qty, int(it.get("price_ht_cents", 0)))
+        if disc > 0:
+            lot3_total_discount += disc
+            lot3_items.append({"sku": it.get("product_sku"), "discount_cents": disc})
+    if lot3_total_discount > 0:
+        new_subtotal = order_dict["subtotal_ht_cents"] - lot3_total_discount
+        new_tax = int(new_subtotal * 0.085)
+        order_dict["lot3_discount_cents"] = lot3_total_discount
+        order_dict["lot3_items"] = lot3_items
+        order_dict["subtotal_ht_cents"] = new_subtotal
+        order_dict["tax_cents"] = new_tax
+        order_dict["total_ttc_cents"] = new_subtotal + new_tax
 
     # Bon de retour (relance panier abandonné) : remise HT + code mono-usage
     if cart.get("return_code"):
@@ -465,6 +491,28 @@ async def admin_update_order_status(
     from order_sms import send_order_status_sms
     asyncio.create_task(send_order_status_sms(db, order_id, new_status.value))
 
+    # Cashback COOP'ACT (Charte v3.3) : crédite des UCC à l'acheteur à la confirmation
+    if new_status == OrderStatus.CONFIRMED:
+        try:
+            from charte_v33 import cashback_ucc
+            from lolodrive_checkout_apply import _get_or_create_wallet
+            buyer_uid = updated.get("created_by_user_id")
+            if buyer_uid:
+                amount_ttc_cents = updated.get("total_ttc_cents") or 0
+                ucc = await cashback_ucc(db, buyer_uid, amount_ttc_cents)
+                if ucc > 0:
+                    wallet = await _get_or_create_wallet(buyer_uid)
+                    await db.lolodrive_wallets.update_one(
+                        {"id": wallet["id"]},
+                        {"$inc": {"balance_uc": ucc}, "$set": {"updated_at": datetime.utcnow()}})
+                    await db.lolodrive_wallet_ledger.insert_one({
+                        "id": str(uuid.uuid4()), "wallet_id": wallet["id"], "type": "CREDIT",
+                        "amount_uc": ucc, "reason": f"COOPACT_CASHBACK:{updated.get('order_number')}",
+                        "created_at": datetime.utcnow()})
+                    logger.info("Cashback COOP'ACT +%d UCC → %s (commande %s)", ucc, buyer_uid, updated.get("order_number"))
+        except Exception as e:
+            logger.warning("Cashback COOP'ACT commande %s non crédité: %s", order_id, e)
+
     # Webhook comptable CMC : vente validée (arrière-plan, non bloquant)
     if new_status == OrderStatus.CONFIRMED:
         try:
@@ -486,6 +534,25 @@ async def admin_update_order_status(
                 source="catalogue_v2")
         except Exception as e:
             logger.warning("Webhook CMC vente %s non déclenché: %s", order_id, e)
+
+        # Cashback COOP'ACT Charte v3.3 : crédit UCC à l'acheteur (arrière-plan, non bloquant)
+        try:
+            from charte_v33 import cashback_ucc
+            from lolodrive_checkout_apply import _get_or_create_wallet
+            cb = await cashback_ucc(db, updated["created_by_user_id"], updated.get("total_ttc_cents") or 0)
+            if cb > 0:
+                wallet = await _get_or_create_wallet(updated["created_by_user_id"])
+                await db.lolodrive_wallets.update_one(
+                    {"id": wallet["id"]},
+                    {"$inc": {"balance_uc": cb}, "$set": {"updated_at": datetime.utcnow()}})
+                await db.lolodrive_wallet_ledger.insert_one({
+                    "id": str(uuid.uuid4()), "wallet_id": wallet["id"], "type": "CREDIT",
+                    "amount_uc": cb, "reason": f"COOPACT_CASHBACK:{updated.get('order_number')}",
+                    "created_at": datetime.utcnow()})
+                await db.orders.update_one({"id": order_id}, {"$set": {"cashback_ucc": cb}})
+                logger.info("Cashback COOP'ACT +%d UCC à %s (commande %s)", cb, updated["created_by_user_id"], updated.get("order_number"))
+        except Exception as e:
+            logger.warning("Cashback COOP'ACT commande %s non crédité: %s", order_id, e)
 
     # Rétention de garantie 5% sur facture (contrats d'engagement de volume)
     if new_status in (OrderStatus.INVOICED, OrderStatus.PAID):

@@ -66,6 +66,7 @@ import { VeilleArchiveCard } from '../components/superadmin/VeilleArchiveCard';
 import { SpotsCard } from '../components/superadmin/SpotsCard';
 import { PopsSpotsAdminCard } from '../components/superadmin/PopsSpotsAdminCard';
 import { PartnersAdminCard } from '../components/superadmin/PartnersAdminCard';
+import { CharteGridCard } from '../components/superadmin/CharteGridCard';
 import { DemandesAdminTab } from '../components/superadmin/DemandesAdminTab';
 import { ShowcasePartnersPanel } from '../components/superadmin/ShowcasePartnersPanel';
 import { SharePreviewTester } from '../components/superadmin/SharePreviewTester';
@@ -279,6 +280,7 @@ export default function SuperAdminPage() {
           <TabsContent value="partnerships">
             <PartnerConventionsTab />
             <PartnersAdminCard />
+            <div className="mt-6"><CharteGridCard /></div>
           </TabsContent>
 
           <TabsContent value="announcements">

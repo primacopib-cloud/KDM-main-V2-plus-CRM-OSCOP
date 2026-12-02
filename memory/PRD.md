@@ -4283,3 +4283,13 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - `components/landing/B2cContributionNotice.jsx` (b2c-contribution-notice) : mention légale Art. L.112-1 sous les produits LOLODRIVE (ZoneProductsShowcase, isLolo). Testé : visible sur /particuliers.
 - Testé E2E : achat 250 UCC (300→50) OK, 350 refusé (409), 3 packs affichés + solde. Données de test purgées (solde remis à 0, produit restauré).
 - ⚠️ Reste à raccorder au moteur de commande réel : application de la remise Lot de 3 au panier et crédit cashback UCC à la commande (helpers charte_v33 prêts : lot3_discount_cents, cashback_ucc) — le moteur checkout est distribué (checkout_handlers/checkout_v1_models), intégration à faire.
+
+## 2026-12-02 — Charte v3.3 : application réelle Lot de 3 + cashback, grille admin DROM
+### Remise Lot de 3 au panier (routes_orders_v2.create_order)
+- Avant le bon de retour : pour chaque ligne qty>=3, charge le produit (image_lot3 + supplier_discount_pct) et applique lot3_discount_cents (8 % par lot complet, si remise fournisseur >= 8 %). Recalcule subtotal_ht/tax/total_ttc, enregistre lot3_discount_cents + lot3_items. Testé : 6x1000c → -480c, HT 5520, TTC 5989.
+
+### Cashback COOP'ACT (routes_orders_v2.confirm_order, statut CONFIRMED)
+- Après le webhook CMC : cashback_ucc (4 % ESSENTIEL/PRO, 5 % AMBASSADEUR sur total_ttc) crédité au wallet lolodrive de l'acheteur (CREDIT ledger COOPACT_CASHBACK:{order}), order.cashback_ucc enregistré. Non bloquant. Testé : 4 % sur 59,89 € = 2 UCC.
+
+### Panneau admin `components/superadmin/CharteGridCard.jsx` (charte-grid-card)
+- Onglet Partenariats du Super Admin. Tableau paliers (Essentiel 5,5 % + plafond 3 %/90j, PRO/Grossiste 3,5 %, Ambassadeur 2,5 %, seuils 2200/3500 et 6500/10000 UCC/90j, cashback +4/+5 %), bloc Lot de 3 -8 %, grille taux B2C par filière (1,25-2,50 %), 3 packs NUMÉRI'SCOP. Testé : visible, paliers + packs présents.
