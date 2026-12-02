@@ -13,6 +13,7 @@ import { DetaillantWeeklyRecapsCard } from '../components/detaillant/DetaillantW
 import { DetaillantConventionCard, downloadAuthedPdf } from '../components/detaillant/DetaillantConventionCard';
 import { PopsSpotCard } from '../components/detaillant/PopsSpotCard';
 import { ShopViewsChart } from '../components/detaillant/ShopViewsChart';
+import { NumeriscopPacks } from '../components/charte/NumeriscopPacks';
 import { CessionFicheModal } from '../components/detaillant/CessionFicheModal';
 import { DT } from '../components/detaillant/detaillantI18n';
 
@@ -142,6 +143,7 @@ export default function DetaillantSpacePage() {
 
         <PopsSpotCard onCreditsChanged={load} />
         <ShopViewsChart />
+        <NumeriscopPacks />
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3" data-testid="dt-kpi-credits">

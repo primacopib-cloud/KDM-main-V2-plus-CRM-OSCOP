@@ -4256,3 +4256,30 @@ Le contrat complet (fourni par l'utilisateur) impose un protocole très différe
 - **/sso/start** : relais frontend créé (SsoStartRelay.jsx, route /sso/start dans App.js) — transmet la navigation à GET /api/sso/start en conservant issuer/protocol/next. Testé : /sso/start?issuer=… → relais → serveur → 303 → page connexion CMC O'SCOP atteinte. ✅ Démarrage fonctionne via le chemin contractuel /sso/start.
 - **/sso/callback** : ⚠️ ADAPTATION CMC REQUISE. Un POST externe de navigateur de la CMC vers /sso/callback (sans /api) N'ATTEINT PAS le serveur (l'ingress le sert en 404 HTML, sans exécuter React). Le endpoint serveur accessible est POST /api/sso/callback (corps formulaire token+state intact vérifié : 303 + no-store). **La CMC doit poster son formulaire de callback sur `{CENTRALE_TARGET_URL}/api/sso/callback`** au lieu de `/sso/callback`. Toute la logique (HS256, claims, state, jti, usage unique, no-store) est inchangée — seul le préfixe de chemin change, imposé par la plateforme.
 - Alternative si la CMC exige impérativement /sso/callback sans /api : nécessiterait une règle d'ingress custom (hors contrôle du code) — non disponible sur la plateforme actuelle.
+
+## 2026-12-02 — Synchronisation Charte v3.3 DROM (packs NUMÉRI'SCOP, verrous, Lot de 3, cashback, mention B2C)
+Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), verrous FONCTIONNELS, remise/cashback APPLICATION RÉELLE.
+
+### Module central `charte_v33.py`
+- Taux cumulés B2C par filière (admin + 0,50 % infra) : NUMERISCOP/ADMINISCOP 1,25, FORMASCOP 1,50, AGROSCOP 1,75, LOGISCOP 2,00, BATISCOP/ENERGIESCOP 2,50, DEFAULT 1,75. Mention : « Prix TTC incluant la contribution solidaire de gestion et d'infrastructure coopérative ».
+- Verrous (solde UCC OU flux glissant 90 j) : PRO/GROSSISTE 2200 ou 3500/90j ; AMBASSADEUR/FLOTTE 6500 ou 10000/90j. compute_tier().
+- Contributions logistiques : ESSENTIEL 5,5 % (plafond 3 % les 90 1ers jours), PRO 3,5 %, AMBASSADEUR 2,5 %. logistics_rate().
+- Remise Lot de 3 : lot3_eligible (image_lot3 + supplier_discount_pct>=8), lot3_discount_cents (8 % par lot complet de 3).
+- Cashback COOP'ACT : cashback_ucc (+5 % AMBASSADEUR, +4 % sinon, 1 UCC/€).
+- seed_numeriscop_packs : 3 packs (Starter 150, Croissance 250, Premium 350 UCC) dans service_catalog_items.
+
+### API `routes_charte_v33.py` (préfixe /api/charte)
+- GET /packs (public), GET /b2c-disclaimer (mention), GET /my-tier (palier+solde+logistique+cashback), POST /packs/{code}/purchase (DÉBIT UCC atomique, 409 solde insuffisant, ledger DEBIT, numeriscop_orders ACTIVE), GET /my-packs.
+- Enregistré dans server.py + seed_numeriscop_packs au démarrage.
+
+### Verrou fonctionnel catalogue (`routes_catalog.py`)
+- list_products : membre ESSENTIEL → produits pro_only masqués (filtre $and pro_only != True). Visiteur déjà masqué. Testé : ESSENTIEL ne voit pas un produit pro_only, revient après retrait du flag.
+
+### Schéma produit (`schema_catalog.py` ProductResponse)
+- + supplier_discount_pct, pro_only, lot3_eligible, lot3_discount_pct (calculés dans routes_catalog). Testé : lot3_eligible True quand image_lot3 + supplier>=8 ; remise 3x1000c=240c, 6x=480c, 2x=0.
+
+### Frontend
+- `components/charte/NumeriscopPacks.jsx` (numeriscop-packs / -balance / -pack-{code} / -buy-{code}) : 3 packs + solde UCC + achat (débit) + « Solde insuffisant ». Intégré espace détaillant (DetaillantSpacePage) ET espace vendeur (VendorSpacePage dashboard).
+- `components/landing/B2cContributionNotice.jsx` (b2c-contribution-notice) : mention légale Art. L.112-1 sous les produits LOLODRIVE (ZoneProductsShowcase, isLolo). Testé : visible sur /particuliers.
+- Testé E2E : achat 250 UCC (300→50) OK, 350 refusé (409), 3 packs affichés + solde. Données de test purgées (solde remis à 0, produit restauré).
+- ⚠️ Reste à raccorder au moteur de commande réel : application de la remise Lot de 3 au panier et crédit cashback UCC à la commande (helpers charte_v33 prêts : lot3_discount_cents, cashback_ucc) — le moteur checkout est distribué (checkout_handlers/checkout_v1_models), intégration à faire.

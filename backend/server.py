@@ -747,6 +747,8 @@ from cmc_sync import cmc_router
 from routes_spots import spots_router
 from routes_pops_spot import pops_spot_router
 from routes_partners import partners_router
+from routes_charte_v33 import charte_router
+from charte_v33 import seed_numeriscop_packs
 from routes_profile_prefs import profile_prefs_router
 from routes_logiscop_transport import logiscop_transport_router
 from routes_logiscop_analytics import logiscop_analytics_router
@@ -769,6 +771,7 @@ app.include_router(cmc_router)
 app.include_router(spots_router)
 app.include_router(pops_spot_router)
 app.include_router(partners_router)
+app.include_router(charte_router)
 app.include_router(cron_router)
 app.include_router(profile_prefs_router)
 app.include_router(logiscop_transport_router)
@@ -920,6 +923,7 @@ async def startup_db_client():
     """Create indexes on startup."""
     await migrate_sale_model(db)
     await seed_service_catalog(db)
+    await seed_numeriscop_packs(db)
     await seed_legal_pages(db)
     await seed_freight_rates(db)
     await seed_air_rates(db)

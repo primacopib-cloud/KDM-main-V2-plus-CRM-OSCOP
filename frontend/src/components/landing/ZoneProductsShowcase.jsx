@@ -5,6 +5,7 @@ import i18n from '@/i18n';
 import { tData } from '@/i18n/tData';
 import { TerritoryMap } from './TerritoryMap';
 import { trackCta } from '../../services/ctaTracking';
+import { B2cContributionNotice } from './B2cContributionNotice';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -229,6 +230,7 @@ export const ZoneProductsShowcase = ({ audience = 'pro' }) => {
             </button>
           </div>
         )}
+        {isLolo && <div className="mt-4 flex justify-center"><B2cContributionNotice /></div>}
 
         <div className="mt-6 flex flex-wrap gap-3">
           {isLolo ? (

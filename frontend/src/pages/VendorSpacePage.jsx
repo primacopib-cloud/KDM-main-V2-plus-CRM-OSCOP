@@ -20,6 +20,7 @@ import { VendorNeedsPanel } from '../components/vendor/VendorNeedsPanel';
 import { VendorMyOffersPanel } from '../components/vendor/VendorMyOffersPanel';
 import { VendorPaymentSettings } from '../components/vendor/VendorPaymentSettings';
 import { ProReferralShareCard } from '../components/ProReferralShareCard';
+import { NumeriscopPacks } from '../components/charte/NumeriscopPacks';
 import { PurchaseNeedForm } from '../components/landing/PurchaseNeedForm';
 import { VendorProductAssistant } from '../components/VendorProductAssistant';
 import NavigationHistoryDropdown from '../components/NavigationHistoryDropdown';
@@ -347,6 +348,7 @@ const VendorSpacePage = () => {
           {/* Dashboard Tab */}
           <TabsContent value="dashboard">
             <VendorDashboardTab dashboard={dashboard} vendorId={vendorId} formatCurrency={formatCurrency} />
+            <div className="mt-6"><NumeriscopPacks /></div>
           </TabsContent>
 
           {/* Products Tab */}

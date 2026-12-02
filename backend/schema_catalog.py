@@ -119,6 +119,10 @@ class ProductResponse(BaseModel):
     max_order_qty: Optional[int] = None
     image_url: Optional[str] = None
     image_lot3: bool = False
+    supplier_discount_pct: float = 0
+    pro_only: bool = False
+    lot3_eligible: bool = False
+    lot3_discount_pct: float = 0
     images: Optional[List[str]] = None
     video_url: Optional[str] = None
     video_urls: Optional[dict] = None
@@ -191,6 +195,10 @@ class ProductInDB(BaseModel):
     volume_m3: Optional[float] = None
     image_url: Optional[str] = None
     image_lot3: bool = False
+    supplier_discount_pct: float = 0
+    pro_only: bool = False
+    lot3_eligible: bool = False
+    lot3_discount_pct: float = 0
     tags: List[str] = []
     status: str = ProductStatus.ACTIVE.value
     is_featured: bool = False

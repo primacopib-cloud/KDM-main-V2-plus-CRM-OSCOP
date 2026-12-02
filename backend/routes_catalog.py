@@ -35,6 +35,7 @@ from schema_v2 import (
     AuditLogEntry, LedgerEntryInDB,
 )
 from abac_policy import ABACPolicyEngine, PolicyInput, PolicySubject, PolicyResource, PolicyData
+from charte_v33 import lot3_eligible, LOT3_DISCOUNT_PCT
 
 logger = logging.getLogger(__name__)
 
@@ -258,6 +259,8 @@ async def list_products(
             price_visible = True
         else:
             price_visible = await check_price_access(current_user, zone_code)
+
+
     
     # Build query
     query = {"status": ProductStatus.ACTIVE.value}
@@ -321,6 +324,17 @@ async def list_products(
     # Filtre note minimale (avis adhérents)
     if min_rating is not None:
         query["rating_avg"] = {"$gte": min_rating}
+
+    # Verrou Charte v3.3 : les offres réservées aux PRO/GROSSISTE/AMBASSADEUR sont masquées
+    # aux membres ESSENTIEL (solde UCC ou flux 90 j insuffisant).
+    if current_user and not current_user.get("is_admin"):
+        try:
+            from charte_v33 import compute_tier, TIER_ESSENTIEL
+            if await compute_tier(db, current_user["id"]) == TIER_ESSENTIEL:
+                query.setdefault("$and", []).append({"$or": [
+                    {"pro_only": {"$ne": True}}, {"pro_only": {"$exists": False}}]})
+        except Exception:
+            pass
 
     # Rupture catalogue : masque les produits dont toutes les zones suivies sont à 0
     tracked_ids = await db.zone_stocks.distinct("product_id")
@@ -459,6 +473,10 @@ async def _build_product_response(product: dict, zone_code: str, price_visible: 
         max_order_qty=product.get("max_order_qty"),
         image_url=product.get("image_url"),
         image_lot3=bool(product.get("image_lot3")),
+        supplier_discount_pct=float(product.get("supplier_discount_pct") or 0),
+        pro_only=bool(product.get("pro_only")),
+        lot3_eligible=lot3_eligible(product),
+        lot3_discount_pct=(LOT3_DISCOUNT_PCT if lot3_eligible(product) else 0),
         images=gallery or None,
         video_url=product.get("video_url"),
         video_urls=product.get("video_urls"),
