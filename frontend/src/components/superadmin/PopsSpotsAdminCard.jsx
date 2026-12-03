@@ -72,7 +72,7 @@ export const PopsSpotsAdminCard = () => {
             className="ml-1 w-16 h-7 rounded-lg bg-white/10 border border-white/15 px-2 text-xs text-white" />
         </label>
         <button type="button" onClick={savePricing} disabled={busy === 'pricing'} data-testid="pops-pricing-save"
-          className="h-7 px-3 rounded-full text-[10px] font-bold text-[#2A1045] disabled:opacity-50"
+          className="h-7 px-3 rounded-full text-[10px] font-bold on-gold text-[#2A1045] disabled:opacity-50"
           style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
           {busy === 'pricing' ? <Loader2 size={11} className="animate-spin" /> : 'Enregistrer le tarif'}
         </button>

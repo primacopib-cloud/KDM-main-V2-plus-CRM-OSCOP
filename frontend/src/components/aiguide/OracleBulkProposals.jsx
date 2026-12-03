@@ -38,7 +38,7 @@ export const OracleBulkProposals = ({ proposals, onRemove, onResult }) => {
           <div className="flex gap-1.5">
             <button type="button" onClick={() => act('execute', p)} disabled={busyId !== null}
               data-testid={`oracle-bulk-execute-${i}`}
-              className="on-light gold-chip flex-1 h-7 rounded-full text-[10px] font-bold text-[#2A1045] disabled:opacity-50 transition-transform hover:scale-[1.02] flex items-center justify-center gap-1"
+              className="on-light gold-chip flex-1 h-7 rounded-full text-[10px] font-bold on-gold text-[#2A1045] disabled:opacity-50 transition-transform hover:scale-[1.02] flex items-center justify-center gap-1"
               style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
               {busyId === p.id ? <Loader2 size={11} className="animate-spin" /> : 'Exécuter'}
             </button>

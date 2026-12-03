@@ -555,14 +555,14 @@ export const AiGuidePanel = ({ welcome, space, lang = 'fr', bootTip = null,
             )}
             {!busy && tourAvailable && (
               <button type="button" onClick={onStartTour} data-testid="ai-guide-start-tour"
-                className="on-light gold-chip w-full rounded-xl px-3 py-2.5 text-left text-[12px] font-bold text-[#2A1045] flex items-center gap-2 transition-transform hover:scale-[1.01]"
+                className="on-light gold-chip w-full rounded-xl px-3 py-2.5 text-left text-[12px] font-bold on-gold text-[#2A1045] flex items-center gap-2 transition-transform hover:scale-[1.01]"
                 style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                 <Compass size={15} /> Nouveau ici ? Lancez la visite guidée de votre espace
               </button>
             )}
             {!busy && space === 'admin' && (
               <button type="button" onClick={playWeekly} disabled={weeklyBusy} data-testid="ai-guide-weekly-summary"
-                className="on-light gold-chip w-full rounded-xl px-3 py-2.5 text-left text-[12px] font-bold text-[#2A1045] flex items-center gap-2 transition-transform hover:scale-[1.01] disabled:opacity-60"
+                className="on-light gold-chip w-full rounded-xl px-3 py-2.5 text-left text-[12px] font-bold on-gold text-[#2A1045] flex items-center gap-2 transition-transform hover:scale-[1.01] disabled:opacity-60"
                 style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                 {weeklyBusy ? <Loader2 size={15} className="animate-spin" /> : <AudioLines size={15} />}
                 {WEEKLY_BTN[lang] || WEEKLY_BTN.fr}
@@ -570,7 +570,7 @@ export const AiGuidePanel = ({ welcome, space, lang = 'fr', bootTip = null,
             )}
             {!busy && contractTaskId && (
               <button type="button" onClick={downloadContractPdf} data-testid="oracle-contract-pdf-btn"
-                className="gold-chip w-full rounded-xl px-3 py-2 text-[11.5px] font-bold text-[#2A1045] transition-transform hover:scale-[1.01]"
+                className="gold-chip w-full rounded-xl px-3 py-2 text-[11.5px] font-bold on-gold text-[#2A1045] transition-transform hover:scale-[1.01]"
                 style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                 Télécharger le contrat en PDF (en-tête O'SCOP)
               </button>
@@ -585,7 +585,7 @@ export const AiGuidePanel = ({ welcome, space, lang = 'fr', bootTip = null,
                 <p className="text-[9px] text-white/40">Mains libres : dites « exécuter » ou « annuler » au micro.</p>
                 <div className="flex gap-2 pt-1">
                   <button type="button" onClick={executeProposal} data-testid="oracle-admin-execute"
-                    className="on-light gold-chip flex-1 h-8 rounded-full text-[11px] font-bold text-[#2A1045] transition-transform hover:scale-[1.02]"
+                    className="on-light gold-chip flex-1 h-8 rounded-full text-[11px] font-bold on-gold text-[#2A1045] transition-transform hover:scale-[1.02]"
                     style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                     Exécuter
                   </button>

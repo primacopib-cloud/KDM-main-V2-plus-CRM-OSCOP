@@ -216,7 +216,7 @@ export default function PartnerApplyPage() {
               </div>
               {error && <p data-testid="partner-error" className="text-[11px] text-red-300">⚠ {error}</p>}
               <button type="submit" disabled={busy} data-testid="partner-submit"
-                className="w-full h-11 rounded-full text-sm font-black text-[#2A1045] disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-full text-sm font-black on-gold text-[#2A1045] disabled:opacity-50 flex items-center justify-center gap-2"
                 style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                 {busy ? <Loader2 size={15} className="animate-spin" /> : <ShieldCheck size={15} />}
                 Soumettre ma candidature
@@ -244,7 +244,7 @@ export default function PartnerApplyPage() {
                       data-testid="partner-track-email" placeholder="Email de contact" className={inputCls} required />
                   </div>
                   <button type="submit" disabled={trackBusy} data-testid="partner-track-submit"
-                    className="mt-3 w-full h-10 rounded-full text-xs font-black text-[#2A1045] disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="mt-3 w-full h-10 rounded-full text-xs font-black on-gold text-[#2A1045] disabled:opacity-50 flex items-center justify-center gap-2"
                     style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                     {trackBusy ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
                     Consulter le statut
@@ -280,12 +280,12 @@ export default function PartnerApplyPage() {
             <button type="button"
               onClick={() => { setDone(null); setTrack({ ref: done.ref, email: form.email.trim() }); setShowTrack(true); setTimeout(() => document.querySelector('[data-testid="partner-track-submit"]')?.click(), 120); }}
               data-testid="partner-done-track"
-              className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-xs font-bold text-[#2A1045]"
+              className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-xs font-bold on-gold text-[#2A1045]"
               style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
               <Search size={13} /> Suivre mon dossier
             </button>
             <button type="button" onClick={() => navigate('/')} data-testid="partner-done-home"
-              className="mt-5 px-6 h-10 rounded-full text-xs font-bold text-[#2A1045]"
+              className="mt-5 px-6 h-10 rounded-full text-xs font-bold on-gold text-[#2A1045]"
               style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
               Retour à l'accueil
             </button>

@@ -74,7 +74,7 @@ const Header = () => {
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center gap-2">
             <Link to="/devenir-partenaire">
-              <button data-testid="nav-partner-cta" className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[#2A1045] transition-transform hover:scale-[1.03]"
+              <button data-testid="nav-partner-cta" className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold on-gold text-[#2A1045] transition-transform hover:scale-[1.03]"
                 style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                 <Building2 className="w-3.5 h-3.5" />
                 Devenir partenaire
@@ -129,7 +129,7 @@ const Header = () => {
               ))}
               <hr className="border-white/10 my-2" />
               <Link to="/devenir-partenaire" onClick={() => setIsMobileMenuOpen(false)}>
-                <button data-testid="nav-partner-cta-mobile" className="w-full inline-flex items-center justify-center gap-2 rounded-[14px] px-4 py-3 text-sm font-bold text-[#2A1045]"
+                <button data-testid="nav-partner-cta-mobile" className="w-full inline-flex items-center justify-center gap-2 rounded-[14px] px-4 py-3 text-sm font-bold on-gold text-[#2A1045]"
                   style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                   <Building2 className="w-4 h-4" />
                   Devenir partenaire fournisseur

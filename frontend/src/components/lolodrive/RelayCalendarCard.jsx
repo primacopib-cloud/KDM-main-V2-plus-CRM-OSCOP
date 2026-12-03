@@ -119,7 +119,7 @@ export const RelayCalendarCard = ({ point, onSaved }) => {
         </div>
       </div>
       <button type="button" onClick={save} disabled={busy} data-testid="relay-calendar-save"
-        className="mt-4 px-4 h-9 rounded-lg text-xs font-bold text-[#2A1045] on-gold disabled:opacity-50"
+        className="mt-4 px-4 h-9 rounded-lg text-xs font-bold on-gold text-[#2A1045] on-gold disabled:opacity-50"
         style={{ background: 'linear-gradient(135deg, #D9B35A, #F2D07A)' }}>
         {busy ? 'Enregistrement…' : 'Enregistrer le calendrier'}
       </button>

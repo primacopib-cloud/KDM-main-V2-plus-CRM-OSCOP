@@ -4293,3 +4293,8 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 
 ### Panneau admin `components/superadmin/CharteGridCard.jsx` (charte-grid-card)
 - Onglet Partenariats du Super Admin. Tableau paliers (Essentiel 5,5 % + plafond 3 %/90j, PRO/Grossiste 3,5 %, Ambassadeur 2,5 %, seuils 2200/3500 et 6500/10000 UCC/90j, cashback +4/+5 %), bloc Lot de 3 -8 %, grille taux B2C par filière (1,25-2,50 %), 3 packs NUMÉRI'SCOP. Testé : visible, paliers + packs présents.
+
+## 2026-12-03 — Correctif contraste : badge violet (texte clair) vs badge or (texte sombre)
+- **Problème** : la règle « dégradé or inline → texte sombre » (ajoutée le 2026-11-29) détectait tout style `linear-gradient(...#D9B35A...)` même avec alpha hex (ex. `#D9B35A1f` = 12 % opacité). Le panneau AudienceBanner (fond violet + léger dégradé or translucide) voyait son texte forcé en sombre → illisible.
+- **Correctif** : la règle inline-gradient ne s'applique désormais qu'aux fonds or OPAQUES (sélecteurs `[style*="#D9B35A)" i]` / `[style*="#D9B35A," i]` et variantes #D4AF37/#E9CF8E — parenthèse fermante ou virgule = pas de suffixe alpha). Un dégradé or translucide conserve le texte clair.
+- **Boutons or (text-[#2A1045])** : la règle ligne ~478 re-teintait `text-[#2A1045]` en lavande claire (illISIBLE sur or). Ajout de la classe `.on-gold` (color:#2A1045 !important, priorité max) sur les boutons or : Header/NavBar (nav-partner-cta), ProHero (devenir partenaire), etc. Testé : banner violet h2 = rgb(247,242,233) clair ; bouton or = rgb(42,16,69) sombre.

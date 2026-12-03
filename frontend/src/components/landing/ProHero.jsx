@@ -40,7 +40,7 @@ export const ProHero = () => {
               {t('pro.cta_catalogue')} <ArrowRight className="w-4 h-4" />
             </Link>
             <Link to="/devenir-partenaire" onClick={() => trackCta('hero_devenir_partenaire')}
-              className="inline-flex items-center gap-2 rounded-[14px] px-4 py-3 text-sm font-bold text-[#2A1045] transition-transform hover:scale-[1.03]"
+              className="inline-flex items-center gap-2 rounded-[14px] px-4 py-3 text-sm font-bold on-gold text-[#2A1045] transition-transform hover:scale-[1.03]"
               style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}
               data-testid="hero-cta-devenir-partenaire">
               <Building2 className="w-4 h-4" /> Devenir partenaire fournisseur

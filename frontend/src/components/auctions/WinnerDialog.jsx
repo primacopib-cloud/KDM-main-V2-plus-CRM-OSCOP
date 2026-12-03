@@ -72,7 +72,7 @@ export const WinnerDialog = ({ auction, onClose, onDone }) => {
         )}
         <button type="button" disabled={busy || (mode === 'PICKUP' ? !pointId : !address.trim())}
           onClick={confirm} data-testid="winner-confirm-btn"
-          className="h-9 rounded-lg text-sm font-bold text-[#2A1045] on-gold disabled:opacity-40"
+          className="h-9 rounded-lg text-sm font-bold on-gold text-[#2A1045] on-gold disabled:opacity-40"
           style={{ background: 'linear-gradient(135deg, #D9B35A, #F2D07A)' }}>
           {i18n.t('auction.confirm')}
         </button>

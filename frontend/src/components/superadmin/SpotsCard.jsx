@@ -81,7 +81,7 @@ export const SpotsCard = () => {
               data-testid={`spot-file-${slot}`} onChange={(e) => upload(slot, e.target.files?.[0])} />
             <button type="button" onClick={() => fileRef.current[slot]?.click()} disabled={busy !== null}
               data-testid={`spot-upload-${slot}`}
-              className="flex items-center gap-1 h-7 px-2.5 rounded-full text-[10px] font-bold text-[#2A1045] disabled:opacity-50"
+              className="flex items-center gap-1 h-7 px-2.5 rounded-full text-[10px] font-bold on-gold text-[#2A1045] disabled:opacity-50"
               style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
               {busy === slot ? <Loader2 size={11} className="animate-spin" /> : <Upload size={11} />} Remplacer
             </button>
@@ -119,7 +119,7 @@ export const SpotsCard = () => {
                     } catch { /* noop */ }
                     setBusy(null);
                   }}
-                  className="h-7 px-2 rounded-full text-[9px] font-bold text-[#2A1045] disabled:opacity-50"
+                  className="h-7 px-2 rounded-full text-[9px] font-bold on-gold text-[#2A1045] disabled:opacity-50"
                   style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                   📅
                 </button>

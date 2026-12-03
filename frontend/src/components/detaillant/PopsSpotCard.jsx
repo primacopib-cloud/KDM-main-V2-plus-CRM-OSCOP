@@ -81,7 +81,7 @@ export const PopsSpotCard = ({ onCreditsChanged }) => {
           data-testid="pops-spot-file" onChange={(e) => upload(e.target.files?.[0])} />
         <button type="button" onClick={() => fileRef.current?.click()} disabled={busy}
           data-testid="pops-spot-upload"
-          className="flex items-center gap-1.5 h-8 px-4 rounded-full text-xs font-bold text-[#2A1045] disabled:opacity-50"
+          className="flex items-center gap-1.5 h-8 px-4 rounded-full text-xs font-bold on-gold text-[#2A1045] disabled:opacity-50"
           style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
           {spot ? 'Remplacer mon spot' : 'Téléverser mon spot'}

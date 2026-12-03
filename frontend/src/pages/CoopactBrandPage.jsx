@@ -114,7 +114,7 @@ export default function CoopactBrandPage() {
         <Reveal delay={120}>
           <div className="flex flex-wrap gap-3 mt-7">
             <Link to="/encheres" data-testid="coopact-cta-room"
-              className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-[#2A1045] on-gold transition-transform hover:scale-[1.03] active:scale-95"
+              className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold on-gold text-[#2A1045] on-gold transition-transform hover:scale-[1.03] active:scale-95"
               style={{ background: 'linear-gradient(135deg, #D9B35A, #F2D07A)' }}>
               {T.cta_room}
               <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />

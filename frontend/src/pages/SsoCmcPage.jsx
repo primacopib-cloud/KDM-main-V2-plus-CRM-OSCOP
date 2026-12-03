@@ -51,7 +51,7 @@ export default function SsoCmcPage() {
             <p className="text-sm text-white/60 mb-4">{error}</p>
             <div className="flex items-center justify-center gap-3 flex-wrap">
               <a href={CMC_BASE} data-testid="sso-cmc-retry"
-                className="px-5 py-2.5 rounded-full text-sm font-bold text-[#2A1045] inline-block"
+                className="px-5 py-2.5 rounded-full text-sm font-bold on-gold text-[#2A1045] inline-block"
                 style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
                 Retourner à la CMC
               </a>

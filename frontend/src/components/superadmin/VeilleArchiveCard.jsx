@@ -101,7 +101,7 @@ export const VeilleArchiveCard = () => {
             className="w-full h-8 pl-7 pr-2 rounded-lg bg-white/[0.05] border border-white/15 text-[11px] text-white/85 placeholder:text-white/30 outline-none focus:border-[#D9B35A]/50" />
         </div>
         <button type="button" onClick={() => load()} data-testid="veille-archive-search-btn"
-          className="h-8 px-3 rounded-lg text-[10.5px] font-bold text-[#2A1045] gold-chip"
+          className="h-8 px-3 rounded-lg text-[10.5px] font-bold on-gold text-[#2A1045] gold-chip"
           style={{ background: 'linear-gradient(90deg, #E9CF8E, #D9B35A)' }}>
           Rechercher
         </button>

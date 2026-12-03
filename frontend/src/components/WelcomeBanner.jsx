@@ -108,7 +108,7 @@ export const WelcomeBanner = ({ space, className = '' }) => {
                   className="h-8 px-2.5 rounded-lg bg-white/[0.08] border border-[#D9B35A]/40 text-sm text-white placeholder:text-white/35 w-44"
                 />
                 <button type="button" onClick={saveName} disabled={busy} data-testid="welcome-name-save"
-                  className="h-8 px-3 rounded-lg text-xs font-bold text-[#2A1045] bg-[#D9B35A] hover:bg-[#F2D07A] transition-colors disabled:opacity-50">
+                  className="h-8 px-3 rounded-lg text-xs font-bold on-gold text-[#2A1045] bg-[#D9B35A] hover:bg-[#F2D07A] transition-colors disabled:opacity-50">
                   {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('welcome.name_save')}
                 </button>
               </div>

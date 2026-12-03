@@ -283,7 +283,7 @@ export const AuctionCard = ({ auction, canBid, onChanged, follows = null, onTogg
             </button>
             <button type="button" disabled={!canBid || busy} onClick={() => act('accept')}
               data-testid={`auction-accept-btn-${a.reference}`}
-              className="flex-1 h-8 rounded-lg text-[11px] font-bold text-[#2A1045] on-gold disabled:opacity-40 transition-colors"
+              className="flex-1 h-8 rounded-lg text-[11px] font-bold on-gold text-[#2A1045] on-gold disabled:opacity-40 transition-colors"
               style={{ background: 'linear-gradient(135deg, #D9B35A, #F2D07A)' }}>
               {i18n.t('auction.accept')}
             </button>
