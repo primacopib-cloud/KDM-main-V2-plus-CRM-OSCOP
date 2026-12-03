@@ -4333,3 +4333,9 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - **Action** : deployer-agent sollicité (request_id 3c0b1fa7) pour savoir si la CMC est gérée par la même plateforme Emergent (autre job/workspace accessible) ou déployée ailleurs. En attente de réponse.
 - **Si CMC accessible** : monter le routeur, brancher _current_cmc_user sur l'auth CMC réelle, configurer les 3 variables d'env (CENTRALE_TARGET_URL, CMC_ISSUER, CENTRALE_SYNC_SECRET identique à la Centrale).
 - **Si CMC hors plateforme** : livrer le module de référence au client pour intégration manuelle par l'équipe CMC.
+
+## 2026-12-03 — Intégration SSO CMC : CMC hors périmètre, module livré
+- **Deployer-agent** (job c6ee1945) confirme : ce déploiement ne sert QUE centrale.objectifscopoutremer.com ; cmc.objectifscopoutremer.com n'y est PAS rattaché et aucun outil ne permet d'atteindre un autre workspace. La CMC est soit un AUTRE job Emergent (intégration via son propre déployeur), soit hébergée hors plateforme.
+- **Module de référence finalisé** : /app/cmc_sso_reference/ (sso_centrale.py + README.md) — routeur FastAPI conforme cmc-centrale.v1, prêt à monter côté CMC. Testé : JWT HS256 valide, 3 endpoints exposés, code usage unique, state temps constant.
+- **À faire par le client / l'équipe CMC** : (1) monter le routeur dans le projet CMC (app.include_router(sso_centrale.router)), (2) brancher _current_cmc_user sur l'authentification réelle CMC, (3) configurer CENTRALE_TARGET_URL, CMC_ISSUER, CENTRALE_SYNC_SECRET (identique à la Centrale). Si la CMC est un autre job Emergent, utiliser son propre agent/déployeur avec son job_id.
+- Côté Centrale : le raccordement est complet et conforme — le SSO bouclera dès que la CMC aura intégré le module.
