@@ -1,0 +1,81 @@
+{
+ "det:/espace-detaillant": [
+  {
+   "text": "Refusée",
+   "cls": "text-[10px] font-bold px-2 py-0.5 rounded-full border",
+   "color": "rgb(239, 68, 68)",
+   "ratio": 4.01,
+   "th": 4.5,
+   "tag": "SPAN"
+  }
+ ],
+ "det:/pass": [
+  {
+   "text": "Communityplace",
+   "cls": "inline-flex items-center gap-1.5 rounded-full font-semibold uppercase ",
+   "color": "rgb(138, 106, 31)",
+   "ratio": 3.09,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "9+",
+   "cls": "absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 rounded-full text-[10p",
+   "color": "rgb(255, 255, 255)",
+   "ratio": 3.76,
+   "th": 4.5,
+   "tag": "SPAN"
+  }
+ ],
+ "admin:/superadmin": [
+  {
+   "text": "9+",
+   "cls": "absolute -top-1 -right-1 w-5 h-5 flex items-center justify-center roun",
+   "color": "rgb(255, 255, 255)",
+   "ratio": 3.76,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "7 Nouveau",
+   "cls": "px-2 py-1 rounded-full",
+   "color": "rgb(96, 165, 250)",
+   "ratio": 4.4,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "0 Perdu",
+   "cls": "px-2 py-1 rounded-full",
+   "color": "rgb(248, 113, 113)",
+   "ratio": 4.08,
+   "th": 4.5,
+   "tag": "SPAN"
+  },
+  {
+   "text": "Utilisateurs & Organisations",
+   "cls": "font-semibold text-sm",
+   "color": "rgb(59, 130, 246)",
+   "ratio": 3.44,
+   "th": 4.5,
+   "tag": "H3"
+  },
+  {
+   "text": "Signatures eIDAS",
+   "cls": "font-semibold text-sm",
+   "color": "rgb(139, 92, 246)",
+   "ratio": 2.98,
+   "th": 4.5,
+   "tag": "H3"
+  },
+  {
+   "text": "0 alerte(s)",
+   "cls": "text-xs text-red-400",
+   "color": "rgb(248, 113, 113)",
+   "ratio": 4.5,
+   "th": 4.5,
+   "tag": "SPAN"
+  }
+ ],
+ "admin:/espace-vendeur": []
+}

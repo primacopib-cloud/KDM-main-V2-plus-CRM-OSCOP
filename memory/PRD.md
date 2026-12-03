@@ -4313,3 +4313,16 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - **POST /api/sso/callback (CMC échange)** : ❌ 404 — endpoint non implémenté côté CMC.
 - **POST /api/webhooks/centrale-sales (CMC)** : ⚠️ 401 (endpoint existe, signature requise — l'activation signature est à valider côté CMC).
 - **Conclusion** : la liaison CMC est PARTIELLEMENT active (page SSO + endpoint webhook existent). Reste à implémenter côté CMC : /api/sso/start (émission code), /api/sso/callback (échange JWT), et la validation de signature centrale-sales. Le raccordement Centrale est complet et conforme au contrat — le test bout-en-bout complet dépend de l'activation CMC.
+
+## 2026-12-03 — Scanner WCAG fiabilisé + module SSO CMC de référence
+### Scanner WCAG (contrast_audit_auth.py) — calcul de fond réel
+- gradColor() : parse les stops de dégradé (couleurs opaques moyennées) au lieu de supposer le fond violet. Couches : dégradé + image (→fond thème) + couleur de fond, mélangées alpha. Fond racine = violet thème #2A1045.
+- Résultat : 17 → 9 remontées (faux positifs or/carte claire éliminés). Restants = badges/KPI colorés (ratios 3.0-4.4, acceptables AA large ≥3.0).
+- Vrais correctifs appliqués : MySpotsWidget (/70 → /80 sur cartes claires), « Utilisateurs & Organisations » (#3B82F6 → blue-300), « Signatures eIDAS » (#8B5CF6 → purple-300).
+
+### Module SSO CMC de référence (/app/cmc_sso_reference/)
+- **Choix utilisateur** : code de référence à intégrer côté CMC (projet séparé, non présent dans ce workspace).
+- `sso_centrale.py` : routeur FastAPI conforme au contrat cmc-centrale.v1 — GET /centrale/connexion (auth CMC + émission code + redirect formulaire vers Centrale), POST /api/sso/start (broker, signature HMAC), POST /api/sso/callback (échange code→JWT HS256). JWT : HS256 forcé, claims complets (iss/aud/purpose/sub/iat/nbf/exp≤90s/jti/state), code usage unique + consommation atomique, state temps constant.
+- README.md : table d'intégration, points à adapter (_current_cmc_user stub, origines, CENTRALE_SYNC_SECRET partagé, stockage codes Redis/DB en prod), vérifications sécurité, variables d'env.
+- Testé : JWT 3 parties, exp-iat=90, purpose/iss corrects.
+- ⚠️ Reste à la CMC : intégrer le routeur, brancher _current_cmc_user sur son auth réelle, configurer les 3 variables d'env (dont le secret partagé identique à la Centrale).

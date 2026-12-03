@@ -138,7 +138,7 @@ export const DashboardTab = ({ kpis, alerts, activities, period, setActiveTab })
         <KPISection title={i18n.t('adm.utilisateurs_organisations')} icon={Users} color="#3B82F6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center p-3 rounded-xl bg-[#F8F1E1]">
-              <div className="text-xl font-bold text-[#3B82F6]">{kpis?.users?.total}</div>
+              <div className="text-xl font-bold text-blue-300">{kpis?.users?.total}</div>
               <div className="text-xs text-[#8A785F]">{i18n.t('adm.total_utilisateurs')}</div>
             </div>
             <div className="text-center p-3 rounded-xl bg-[#F8F1E1]">
@@ -150,7 +150,7 @@ export const DashboardTab = ({ kpis, alerts, activities, period, setActiveTab })
               <div className="text-xs text-[#8A785F]">{i18n.t('adm.nouveaux_period', { period })}</div>
             </div>
             <div className="text-center p-3 rounded-xl bg-[#F8F1E1]">
-              <div className="text-xl font-bold text-[#8B5CF6]">{kpis?.users?.organizations?.approved}</div>
+              <div className="text-xl font-bold text-purple-300">{kpis?.users?.organizations?.approved}</div>
               <div className="text-xs text-[#8A785F]">{i18n.t('adm.orgs_approuvees')}</div>
             </div>
           </div>
@@ -218,7 +218,7 @@ export const DashboardTab = ({ kpis, alerts, activities, period, setActiveTab })
             <div className="space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-[#7A6850]">{i18n.t('adm.total_signatures')}</span>
-                <span className="font-bold text-[#8B5CF6]">{kpis?.signatures?.total}</span>
+                <span className="font-bold text-purple-300">{kpis?.signatures?.total}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-[#7A6850]">{i18n.t('adm.signees')}</span>

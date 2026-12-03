@@ -29,17 +29,17 @@ export const MySpotsWidget = ({ vendorId }) => {
         <div className="grid grid-cols-3 gap-3 mb-4">
           <div className="rounded-xl bg-purple-50 border border-purple-100 p-3 text-center" data-testid="spots-total">
             <p className="text-2xl font-bold text-purple-700">{data.total_spots}</p>
-            <p className="text-[11px] uppercase tracking-wider text-purple-600/70">Spots créés</p>
+            <p className="text-[11px] uppercase tracking-wider text-purple-800">Spots créés</p>
           </div>
           <div className="rounded-xl bg-amber-50 border border-amber-100 p-3 text-center" data-testid="spots-views">
             <p className="text-2xl font-bold text-amber-700">{data.total_views}</p>
-            <p className="text-[11px] uppercase tracking-wider text-amber-600/70">Vues cumulées</p>
+            <p className="text-[11px] uppercase tracking-wider text-amber-800">Vues cumulées</p>
           </div>
           <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-center" data-testid="spots-best">
             <p className="text-sm font-bold text-emerald-700 flex items-center justify-center gap-1 mt-1">
               <Trophy size={13} /> {data.best ? data.best.product_name : '—'}
             </p>
-            <p className="text-[11px] uppercase tracking-wider text-emerald-600/70 mt-1">
+            <p className="text-[11px] uppercase tracking-wider text-emerald-800 mt-1">
               {data.best ? `Meilleur spot (${data.best.views} vues)` : 'Pas encore de vues'}
             </p>
           </div>

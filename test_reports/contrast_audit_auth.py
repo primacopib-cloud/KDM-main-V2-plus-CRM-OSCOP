@@ -22,18 +22,30 @@ JS = r"""
   function lum(r,g,b){const f=c=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4)};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)}
   function parse(c){const m=c.match(/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?\)/);return m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:null}
   function blend(fg,bg){const a=fg[3]+bg[3]*(1-fg[3]);if(a===0)return[0,0,0,0];return[0,1,2].map(i=>(fg[i]*fg[3]+bg[i]*bg[3]*(1-fg[3]))/a).concat([a])}
+  // Couleur dominante d'un dégradé : moyenne des stops opaques, sinon null (dégradé transparent → fond parent)
+  function gradColor(bg){
+    if(!bg||!bg.includes('gradient'))return null;
+    const cols=[];
+    const re=/rgba?\(([^)]+)\)(?:\s+([\d.]+)%)?/g;let m;
+    while((m=re.exec(bg))){const p=m[1].split(/[, ]+/).map(Number);if(p.length>=3&&p[3]!==0)cols.push(p)}
+    if(!cols.length)return null;
+    const n=cols.length;
+    const r=cols.reduce((a,c)=>a+c[0],0)/n, g=cols.reduce((a,c)=>a+c[1],0)/n, b=cols.reduce((a,c)=>a+c[2],0)/n;
+    const a=cols.reduce((a,c)=>a+(c[3]===undefined?1:c[3]),0)/n;
+    return [Math.round(r),Math.round(g),Math.round(b),a];
+  }
   function bgOf(el){
-    let e=el,stack=[],hasDecor=false;
+    let e=el,layers=[];
     while(e&&e!==document.documentElement){
       const cs=getComputedStyle(e);
-      const bg=cs.backgroundImage;
-      if(bg&&bg!=='none'&&(bg.includes('gradient')||bg.includes('url('))) hasDecor=true;
-      const c=parse(cs.backgroundColor);if(c&&c[3]>0)stack.push(c);
+      const bgImg=cs.backgroundImage;
+      if(bgImg&&bgImg.includes('gradient')){const g=gradColor(bgImg);if(g)layers.push(g)}
+      if(bgImg&&bgImg.includes('url('))layers.push([42,16,69,1]); // image → fond thème approximé
+      const c=parse(cs.backgroundColor);if(c&&c[3]>0)layers.push(c);
       e=e.parentElement;
     }
-    let base=[42,16,69,1];
-    for(let i=stack.length-1;i>=0;i--)base=blend(stack[i],base);
-    if(hasDecor&&base[3]<0.9) base=[42,16,69,1]; // dégradé/image → fond dominant thème
+    let base=[42,16,69,1]; // fond racine thème violet
+    for(let i=layers.length-1;i>=0;i--)base=blend(layers[i],base);
     return base;
   }
   const out=[];
