@@ -66,6 +66,9 @@ _SPACE_BY_ROLE = {
 }
 _REQUIRED_CLAIMS = ("iss", "aud", "purpose", "sub", "user_id", "organization_id",
                     "email", "full_name", "iat", "nbf", "exp", "jti", "state")
+# Claims optionnels (Charte v3.3 DROM) : associates (liste des sociétés associées),
+# siret (identifiant entreprise), college (collège O'SCOP / statut sociétaire).
+_OPTIONAL_CLAIMS = ("associates", "siret", "college")
 
 
 def _secret() -> str:
@@ -161,6 +164,26 @@ def _verify_claims(c: dict) -> None:
         raise HTTPException(status_code=401, detail="Jeton SSO expiré — recommencez depuis la CMC")
 
 
+def _societaire_info(claims: dict) -> dict:
+    """Identifie le statut sociétaire depuis les claims associates/siret/college (Charte v3.3 DROM).
+    OSC-PM (personne morale) / OSC-PP (personne physique) = sociétaire ; OSC-PART = partenaire externe."""
+    associates = claims.get("associates") or []
+    if not isinstance(associates, list):
+        associates = [associates] if associates else []
+    siret = str(claims.get("siret") or "").strip() or None
+    college = str(claims.get("college") or "").strip().upper() or None
+    # Déterminer le statut : sociétaire (OSC-PM / OSC-PP) vs partenaire externe (OSC-PART)
+    status = "OSC-PART"  # défaut : partenaire externe
+    for a in associates:
+        code = str(a.get("code") or a.get("ref") or "").upper() if isinstance(a, dict) else str(a).upper()
+        if "OSC-PM" in code or "OSC-PP" in code:
+            status = "OSC-PM" if "OSC-PM" in code else "OSC-PP"
+            break
+        if "OSC-PART" in code:
+            status = "OSC-PART"
+    return {"associates": associates, "siret": siret, "college": college, "status": status}
+
+
 @cmc_router.post("/sso/callback")
 async def cmc_sso_callback(request: Request, token: str = Form(""), state: str = Form("")):
     """Réception du JWT SSO par formulaire POST (jamais dans l'URL). Consommation atomique state+jti."""
@@ -203,8 +226,14 @@ async def cmc_sso_callback(request: Request, token: str = Form(""), state: str =
         return _sso_error_redirect("Aucun compte Centrale lié pour cet associé — contactez la coopérative")
     if user.get("suspended"):
         return _sso_error_redirect("Compte suspendu — contactez la coopérative")
+    # Charte v3.3 DROM : claims associates/siret/college pour identifier le statut sociétaire.
+    societaire_info = _societaire_info(claims)
     await db.users.update_one({"id": user["id"]}, {"$set": {
-        "cmc_synced_at": datetime.now(timezone.utc).isoformat(), "cmc_origin": True}})
+        "cmc_synced_at": datetime.now(timezone.utc).isoformat(), "cmc_origin": True,
+        "cmc_associates": societaire_info["associates"],
+        "cmc_siret": societaire_info["siret"],
+        "cmc_college": societaire_info["college"],
+        "cmc_societaire_status": societaire_info["status"]}})
     target = consumed_state.get("next") or _space_for(user)
     resp = RedirectResponse(url=f"/sso/cmc?next={target}", status_code=303)
     set_auth_cookie(resp, create_access_token({"sub": user["id"]}))

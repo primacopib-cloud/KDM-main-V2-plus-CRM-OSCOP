@@ -4347,3 +4347,10 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - **Archive** : /app/cmc_sso_reference/cmc_sso_reference.tar.gz (sso_centrale.py + README.md), prête à transmettre à l'équipe CMC.
 - **Contenu** : routeur FastAPI conforme cmc-centrale.v1 (GET /centrale/connexion, POST /api/sso/start, POST /api/sso/callback), JWT HS256 validé, code usage unique, state temps constant. README avec table d'intégration, points à adapter (_current_cmc_user, origines, CENTRALE_SYNC_SECRET), vérifications sécurité, variables d'env.
 - **Transmission** : la CMC est hors périmètre (autre job Emergent ou hébergement externe). L'équipe CMC doit : (1) monter le routeur, (2) brancher _current_cmc_user sur son auth, (3) configurer CENTRALE_TARGET_URL, CMC_ISSUER, CENTRALE_SYNC_SECRET (identique à la Centrale).
+
+## 2026-12-03 — Récepteur SSO : lecture des claims associates/siret/college (Charte v3.3 DROM)
+- **cmc_sync.py** : _societaire_info() lit les claims optionnels associates (liste), siret, college du JWT. Identifie le statut sociétaire : OSC-PM (personne morale) / OSC-PP (personne physique) = sociétaire, OSC-PART = partenaire externe.
+- **cmc_sso_callback** : après rattachement (iss, sub), enregistre cmc_associates, cmc_siret, cmc_college, cmc_societaire_status sur le user. Testé : JWT avec associates=[{code:'OSC-PM'}] + siret + college → statut OSC-PM enregistré, session posée (303).
+- Claims optionnels (pas dans _REQUIRED_CLAIMS) : compat ascendante préservée (JWT sans ces champs → status OSC-PART par défaut).
+- Prépare la synchronisation Charte v3.3 DROM : le statut sociétaire pourra conditionner verrous/contributions.
+- Deploy lancé (request_id bc50274c) : récepteur SSO lit associates/siret/college → statut sociétaire OSC-PM/OSC-PP/OSC-PART. Résultat via panneau Deployment.
