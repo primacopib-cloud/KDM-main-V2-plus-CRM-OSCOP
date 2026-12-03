@@ -4339,3 +4339,6 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - **Module de référence finalisé** : /app/cmc_sso_reference/ (sso_centrale.py + README.md) — routeur FastAPI conforme cmc-centrale.v1, prêt à monter côté CMC. Testé : JWT HS256 valide, 3 endpoints exposés, code usage unique, state temps constant.
 - **À faire par le client / l'équipe CMC** : (1) monter le routeur dans le projet CMC (app.include_router(sso_centrale.router)), (2) brancher _current_cmc_user sur l'authentification réelle CMC, (3) configurer CENTRALE_TARGET_URL, CMC_ISSUER, CENTRALE_SYNC_SECRET (identique à la Centrale). Si la CMC est un autre job Emergent, utiliser son propre agent/déployeur avec son job_id.
 - Côté Centrale : le raccordement est complet et conforme — le SSO bouclera dès que la CMC aura intégré le module.
+
+## 2026-12-03 — Déploiement production (contraste + Charte v3.3)
+- Deploy lancé (request_id f92f0dfd) : correctifs contraste WCAG (dégradé or opaque, .on-gold, KPI) + Charte v3.3 DROM (packs NUMÉRI'SCOP débit UCC, verrous pro_only, Lot de 3 au panier, cashback COOP'ACT, mention B2C, grille admin DROM). Résultat via panneau Deployment.
