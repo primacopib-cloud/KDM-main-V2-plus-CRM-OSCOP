@@ -4326,3 +4326,10 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - README.md : table d'intégration, points à adapter (_current_cmc_user stub, origines, CENTRALE_SYNC_SECRET partagé, stockage codes Redis/DB en prod), vérifications sécurité, variables d'env.
 - Testé : JWT 3 parties, exp-iat=90, purpose/iss corrects.
 - ⚠️ Reste à la CMC : intégrer le routeur, brancher _current_cmc_user sur son auth réelle, configurer les 3 variables d'env (dont le secret partagé identique à la Centrale).
+
+## 2026-12-03 — Intégration SSO CMC : statut
+- **Constat** : la CMC (cmc.objectifscopoutremer.com) est une application SÉPARÉE, déployée hors de ce workspace (pas de /app/cmc). Le projet /app/finance-api est la Finance API (comptabilité), pas la CMC frontend.
+- **Module de référence prêt** : /app/cmc_sso_reference/ (sso_centrale.py + README.md) — routeur FastAPI conforme cmc-centrale.v1, 3 endpoints (/centrale/connexion, /api/sso/start, /api/sso/callback), JWT HS256 validé, à intégrer côté CMC.
+- **Action** : deployer-agent sollicité (request_id 3c0b1fa7) pour savoir si la CMC est gérée par la même plateforme Emergent (autre job/workspace accessible) ou déployée ailleurs. En attente de réponse.
+- **Si CMC accessible** : monter le routeur, brancher _current_cmc_user sur l'auth CMC réelle, configurer les 3 variables d'env (CENTRALE_TARGET_URL, CMC_ISSUER, CENTRALE_SYNC_SECRET identique à la Centrale).
+- **Si CMC hors plateforme** : livrer le module de référence au client pour intégration manuelle par l'équipe CMC.
