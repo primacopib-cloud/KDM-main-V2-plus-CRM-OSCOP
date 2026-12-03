@@ -4354,3 +4354,8 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - Claims optionnels (pas dans _REQUIRED_CLAIMS) : compat ascendante préservée (JWT sans ces champs → status OSC-PART par défaut).
 - Prépare la synchronisation Charte v3.3 DROM : le statut sociétaire pourra conditionner verrous/contributions.
 - Deploy lancé (request_id bc50274c) : récepteur SSO lit associates/siret/college → statut sociétaire OSC-PM/OSC-PP/OSC-PART. Résultat via panneau Deployment.
+
+## 2026-12-03 — Badge statut sociétaire + sync Charte par statut
+- **Backend** : my-tier expose societaire_status, is_societaire, college, siret (lus dans le JWT SSO). charte_v33.compute_tier : statut OSC-PM/OSC-PP (sociétaire) → palier PRO/GROSSISTE minimum ; OSC-PART → ESSENTIEL sauf seuil UCC. Testé : OSC-PART→ESSENTIEL, OSC-PM→PRO, OSC-PP→PRO.
+- **Frontend** : badge « Sociétaire {statut} » (vert) ou « Partenaire externe » (ambre) + collège dans NumeriscopPacks (societaire-badge). Testé : « Sociétaire OSC-PM · Collège : PRODUCTEURS » affiché.
+- Données de test purgées.

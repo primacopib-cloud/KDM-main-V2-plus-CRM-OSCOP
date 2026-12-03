@@ -48,6 +48,17 @@ export const NumeriscopPacks = () => {
           Solde : {balance} UCC
         </span>
       </div>
+      {wallet && (
+        <div className="mb-3 flex items-center gap-2" data-testid="societaire-badge-row">
+          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+            wallet.is_societaire
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40'
+              : 'bg-amber-500/15 text-amber-300 border-amber-400/40'}`} data-testid="societaire-badge">
+            {wallet.is_societaire ? `Sociétaire ${wallet.societaire_status}` : 'Partenaire externe'}
+          </span>
+          {wallet.college && <span className="text-[10px] text-white/50">Collège : {wallet.college}</span>}
+        </div>
+      )}
       <p className="text-xs text-white/55 mb-4">Accompagnement à la création de votre boutique sur LOLODRIVE Pro. Paiement en UCC (unités de service internes, sans valeur monétaire).</p>
       <div className="grid sm:grid-cols-3 gap-3">
         {packs.map((p) => {

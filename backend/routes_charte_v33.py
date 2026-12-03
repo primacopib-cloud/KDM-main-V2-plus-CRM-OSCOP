@@ -33,16 +33,24 @@ async def b2c_disclaimer():
 
 @charte_router.get("/my-tier")
 async def my_tier(user: dict = Depends(get_current_user)):
-    """Palier d'accès de l'utilisateur (solde UCC ou flux 90 j) + contribution logistique."""
+    """Palier d'accès de l'utilisateur (solde UCC ou flux 90 j) + contribution logistique + statut sociétaire."""
     db = get_database()
     tier = await compute_tier(db, user["id"])
     rate = await logistics_rate(db, user["id"])
     wallet = await _get_or_create_wallet(user["id"])
+    # Statut sociétaire lu dans le JWT SSO CMC (associates/siret/college) — Charte v3.3 DROM.
+    fresh = await db.users.find_one({"id": user["id"]},
+                                    {"_id": 0, "cmc_societaire_status": 1, "cmc_college": 1, "cmc_siret": 1})
+    soc = (fresh or {}).get("cmc_societaire_status") or "OSC-PART"
+    is_societaire = soc in ("OSC-PM", "OSC-PP")
     return {
         "tier": tier, "tier_label": TIER_LABELS[tier], "balance_ucc": wallet.get("balance_uc", 0),
         "logistics_rate_pct": rate,
         "cashback_pct": 5.0 if tier == TIER_AMBASSADEUR else 4.0,
         "logistics_rates": LOGISTICS_RATES, "thresholds": TIER_THRESHOLDS,
+        "societaire_status": soc, "is_societaire": is_societaire,
+        "college": (fresh or {}).get("cmc_college"),
+        "siret": (fresh or {}).get("cmc_siret"),
     }
 
 

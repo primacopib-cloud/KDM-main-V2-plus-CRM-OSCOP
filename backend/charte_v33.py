@@ -69,7 +69,13 @@ def b2c_rate(filiere: str) -> float:
 
 
 async def compute_tier(db, user_id: str) -> str:
-    """Palier d'accès selon le solde UCC ou le flux glissant 90 j (le plus favorable)."""
+    """Palier d'accès selon le solde UCC ou le flux glissant 90 j (le plus favorable).
+    Charte v3.3 DROM : le statut sociétaire (OSC-PM/OSC-PP) lu dans le JWT SSO CMC donne accès
+    au palier PRO/GROSSISTE par défaut (les partenaires externes OSC-PART restent ESSENTIEL sauf
+    seuil UCC atteint)."""
+    # Statut sociétaire (lu dans le JWT SSO)
+    user = await db.users.find_one({"id": user_id}, {"_id": 0, "cmc_societaire_status": 1})
+    soc = (user or {}).get("cmc_societaire_status") or "OSC-PART"
     wallet = await db.lolodrive_wallets.find_one({"user_id": user_id}, {"_id": 0, "balance_uc": 1})
     balance = (wallet or {}).get("balance_uc", 0)
     since = datetime.now(timezone.utc) - timedelta(days=90)
@@ -78,11 +84,17 @@ async def compute_tier(db, user_id: str) -> str:
             {"wallet_id": (wallet or {}).get("id"), "type": "CREDIT", "created_at": {"$gte": since}},
             {"_id": 0, "amount_uc": 1}):
         flow += e.get("amount_uc", 0)
-    for tier in (TIER_AMBASSADEUR, TIER_PRO):  # du plus élevé au plus bas
-        t = TIER_THRESHOLDS[tier]
-        if balance >= t["balance_ucc"] or flow >= t["flow_90d_ucc"]:
-            return tier
-    return TIER_ESSENTIEL
+    # Palier par seuil UCC (le plus élevé)
+    tier = TIER_ESSENTIEL
+    for t in (TIER_AMBASSADEUR, TIER_PRO):
+        th = TIER_THRESHOLDS[t]
+        if balance >= th["balance_ucc"] or flow >= th["flow_90d_ucc"]:
+            tier = t
+            break
+    # Statut sociétaire : accès au palier PRO minimum (sauf si AMBASSADEUR déjà atteint)
+    if soc in ("OSC-PM", "OSC-PP") and tier == TIER_ESSENTIEL:
+        tier = TIER_PRO
+    return tier
 
 
 async def logistics_rate(db, user_id: str) -> float:
