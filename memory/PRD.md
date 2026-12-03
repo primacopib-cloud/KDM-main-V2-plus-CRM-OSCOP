@@ -4359,3 +4359,8 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - **Backend** : my-tier expose societaire_status, is_societaire, college, siret (lus dans le JWT SSO). charte_v33.compute_tier : statut OSC-PM/OSC-PP (sociétaire) → palier PRO/GROSSISTE minimum ; OSC-PART → ESSENTIEL sauf seuil UCC. Testé : OSC-PART→ESSENTIEL, OSC-PM→PRO, OSC-PP→PRO.
 - **Frontend** : badge « Sociétaire {statut} » (vert) ou « Partenaire externe » (ambre) + collège dans NumeriscopPacks (societaire-badge). Testé : « Sociétaire OSC-PM · Collège : PRODUCTEURS » affiché.
 - Données de test purgées.
+
+## 2026-12-03 — Test CMC réel : module non intégré côté CMC
+- **Vérifié** : POST /api/sso/start (404), POST /api/sso/callback (404) — endpoints serveur CMC absents. GET /centrale/connexion (200) sert le frontend React O'SCOP (pas de traitement serveur du state, pas de formulaire auto-submit vers la Centrale).
+- **Conclusion** : le module sso_centrale.py n'a PAS encore été intégré côté CMC. Le SSO bout-en-bout complet dépend de cette intégration (hors périmètre Centrale).
+- **Côté Centrale (complet et testé)** : /sso/start → 303 vers CMC + cookie corrélation ; /api/sso/callback valide JWT HS256 + claims (iss/aud/purpose/sub/iat/nbf/exp≤90s/jti/state) + associates/siret/college → statut sociétaire + session. Prêt à recevoir le callback dès que la CMC l'émettra.
