@@ -4342,3 +4342,8 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 
 ## 2026-12-03 — Déploiement production (contraste + Charte v3.3)
 - Deploy lancé (request_id f92f0dfd) : correctifs contraste WCAG (dégradé or opaque, .on-gold, KPI) + Charte v3.3 DROM (packs NUMÉRI'SCOP débit UCC, verrous pro_only, Lot de 3 au panier, cashback COOP'ACT, mention B2C, grille admin DROM). Résultat via panneau Deployment.
+
+## 2026-12-03 — Module SSO CMC livré (archive prête)
+- **Archive** : /app/cmc_sso_reference/cmc_sso_reference.tar.gz (sso_centrale.py + README.md), prête à transmettre à l'équipe CMC.
+- **Contenu** : routeur FastAPI conforme cmc-centrale.v1 (GET /centrale/connexion, POST /api/sso/start, POST /api/sso/callback), JWT HS256 validé, code usage unique, state temps constant. README avec table d'intégration, points à adapter (_current_cmc_user, origines, CENTRALE_SYNC_SECRET), vérifications sécurité, variables d'env.
+- **Transmission** : la CMC est hors périmètre (autre job Emergent ou hébergement externe). L'équipe CMC doit : (1) monter le routeur, (2) brancher _current_cmc_user sur son auth, (3) configurer CENTRALE_TARGET_URL, CMC_ISSUER, CENTRALE_SYNC_SECRET (identique à la Centrale).
