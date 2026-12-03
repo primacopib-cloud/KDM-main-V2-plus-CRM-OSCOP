@@ -4364,3 +4364,9 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - **Vérifié** : POST /api/sso/start (404), POST /api/sso/callback (404) — endpoints serveur CMC absents. GET /centrale/connexion (200) sert le frontend React O'SCOP (pas de traitement serveur du state, pas de formulaire auto-submit vers la Centrale).
 - **Conclusion** : le module sso_centrale.py n'a PAS encore été intégré côté CMC. Le SSO bout-en-bout complet dépend de cette intégration (hors périmètre Centrale).
 - **Côté Centrale (complet et testé)** : /sso/start → 303 vers CMC + cookie corrélation ; /api/sso/callback valide JWT HS256 + claims (iss/aud/purpose/sub/iat/nbf/exp≤90s/jti/state) + associates/siret/college → statut sociétaire + session. Prêt à recevoir le callback dès que la CMC l'émettra.
+
+## 2026-12-03 — Package SSO CMC prêt pour l'agent du job CMC
+- **Choix utilisateur** : intégration via l'agent du job CMC (recommandé).
+- **Package** : /app/cmc_sso_reference/cmc_sso_package.tar.gz — contient sso_centrale.py (module), README.md (guide), INSTRUCTION_AGENT_CMC.md (instruction complète à coller dans l'agent Emergent du job CMC).
+- **Instruction agent CMC** : étapes (1) créer sso_centrale.py, (2) monter le routeur (app.include_router), (3) brancher _current_cmc_user sur l'auth CMC réelle, (4) configurer CENTRALE_TARGET_URL / CMC_ISSUER / CENTRALE_SYNC_SECRET (identique à la Centrale), (5) vérifications sécurité, (6) test du flux. Module complet fourni dans le document.
+- ⚠️ Le secret CENTRALE_SYNC_SECRET côté CMC doit être IDENTIQUE à celui de la Centrale (à transmettre par le responsable, jamais en clair).
