@@ -13,7 +13,7 @@ export const VendorDashboardTab = ({ dashboard, vendorId, formatCurrency }) => (
       <Card>
         <CardHeader className="pb-2">
           <CardDescription>{i18n.t('adm.produits_actifs')}</CardDescription>
-          <CardTitle className="text-3xl text-purple-600">{dashboard?.products?.approved || 0}</CardTitle>
+          <CardTitle className="text-3xl text-purple-300">{dashboard?.products?.approved || 0}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-gray-500">{i18n.t('adm.sur_soumis', { count: dashboard?.products?.total || 0 })}</p>
@@ -22,7 +22,7 @@ export const VendorDashboardTab = ({ dashboard, vendorId, formatCurrency }) => (
       <Card>
         <CardHeader className="pb-2">
           <CardDescription>{i18n.t('adm.en_attente')}</CardDescription>
-          <CardTitle className="text-3xl text-amber-600">{dashboard?.products?.pending || 0}</CardTitle>
+          <CardTitle className="text-3xl text-amber-400">{dashboard?.products?.pending || 0}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-gray-500">{i18n.t('adm.produits_a_valider')}</p>

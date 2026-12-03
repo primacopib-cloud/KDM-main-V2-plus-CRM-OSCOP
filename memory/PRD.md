@@ -4298,3 +4298,18 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - **Problème** : la règle « dégradé or inline → texte sombre » (ajoutée le 2026-11-29) détectait tout style `linear-gradient(...#D9B35A...)` même avec alpha hex (ex. `#D9B35A1f` = 12 % opacité). Le panneau AudienceBanner (fond violet + léger dégradé or translucide) voyait son texte forcé en sombre → illisible.
 - **Correctif** : la règle inline-gradient ne s'applique désormais qu'aux fonds or OPAQUES (sélecteurs `[style*="#D9B35A)" i]` / `[style*="#D9B35A," i]` et variantes #D4AF37/#E9CF8E — parenthèse fermante ou virgule = pas de suffixe alpha). Un dégradé or translucide conserve le texte clair.
 - **Boutons or (text-[#2A1045])** : la règle ligne ~478 re-teintait `text-[#2A1045]` en lavande claire (illISIBLE sur or). Ajout de la classe `.on-gold` (color:#2A1045 !important, priorité max) sur les boutons or : Header/NavBar (nav-partner-cta), ProHero (devenir partenaire), etc. Testé : banner violet h2 = rgb(247,242,233) clair ; bouton or = rgb(42,16,69) sombre.
+
+## 2026-12-03 — Audit WCAG espaces authentifiés (scanner étendu)
+- **Nouveau scanner** `/app/test_reports/contrast_audit_auth.py` : pages authentifiées (espace-detaillant, /pass, /superadmin, /espace-vendeur) avec login réel + calcul de fond amélioré (dégradé/image → fond dominant thème violet). Rapports contrast_auth.json / contrast_auth2.json.
+- **Résultat** : 19 → 17 remontées, majoritairement des FAUX POSITIFS (texte sombre sur fond or opaque lisible — bouton « Remplacer mon spot », « Assistant produits », badges ; texte ambre/purple sur carte claire bg-purple-50/bg-amber-50 que le scanner calcule comme fond violet).
+- **Vrais correctifs appliqués** : « Voir la tendance » (#8A5A18 → #E9CF8E), « 0 alerte(s) » (red-600/60 → red-400), KPI admin (amber-600 → amber-400), KPI vendeur (purple-600 → purple-300, amber-600 → amber-400).
+- **Faux positifs documentés** (non corrigés car lisibles) : texte sombre sur or opaque (ratio réel ~4.5+), texte /70 sur carte claire, « Coop'acter » (#F2D07A sur violet, ratio réel ~6).
+- ⚠️ Limite connue du scanner : il ne résout pas les dégradés ni les fonds de carte claire derrière un texte — il suppose le fond violet du thème, d'où des faux positifs sur les badges or et les cartes claires.
+
+## 2026-12-03 — Test CMC réel : état d'activation (partiel)
+- **/sso/start (Centrale)** : ✅ opérationnel — 303 vers {CMC}/centrale/connexion?state=<64hex> + cookie corrélation SameSite=None.
+- **Page SSO CMC (/centrale/connexion)** : ✅ répond 200 HTML (frontend CMC sert la page), mais ne traite pas encore le state serveur (pas de redirect vers /api/sso/callback).
+- **POST /api/sso/start (CMC broker)** : ❌ 404 — endpoint non implémenté côté CMC.
+- **POST /api/sso/callback (CMC échange)** : ❌ 404 — endpoint non implémenté côté CMC.
+- **POST /api/webhooks/centrale-sales (CMC)** : ⚠️ 401 (endpoint existe, signature requise — l'activation signature est à valider côté CMC).
+- **Conclusion** : la liaison CMC est PARTIELLEMENT active (page SSO + endpoint webhook existent). Reste à implémenter côté CMC : /api/sso/start (émission code), /api/sso/callback (échange JWT), et la validation de signature centrale-sales. Le raccordement Centrale est complet et conforme au contrat — le test bout-en-bout complet dépend de l'activation CMC.

@@ -50,7 +50,7 @@ export const LangUsagePanel = () => {
         ))}
       </div>
       <button type="button" onClick={() => setShowTrend((v) => !v)} data-testid="lang-trend-toggle"
-        className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8A5A18] hover:text-[#5B2E8C] transition-colors">
+        className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#E9CF8E] hover:text-white transition-colors">
         <TrendingUp className="w-3.5 h-3.5" />
         {showTrend ? 'Masquer la tendance' : 'Voir la tendance jour par jour'}
       </button>

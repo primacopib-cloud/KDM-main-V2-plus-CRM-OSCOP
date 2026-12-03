@@ -181,7 +181,7 @@ export const DashboardTab = ({ kpis, alerts, activities, period, setActiveTab })
               <div className="text-xs text-[#8A785F]">{i18n.t('adm.actifs')}</div>
             </div>
             <div className="text-center p-3 rounded-xl bg-[#F8F1E1]">
-              <div className="text-xl font-bold text-amber-600">{kpis?.products?.low_stock}</div>
+              <div className="text-xl font-bold text-amber-400">{kpis?.products?.low_stock}</div>
               <div className="text-xs text-[#8A785F]">{i18n.t('adm.stock_faible')}</div>
             </div>
             <div className="text-center p-3 rounded-xl bg-[#F8F1E1]">
@@ -226,7 +226,7 @@ export const DashboardTab = ({ kpis, alerts, activities, period, setActiveTab })
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-[#7A6850]">{i18n.t('adm.en_attente')}</span>
-                <span className="font-semibold text-amber-600">{kpis?.signatures?.pending}</span>
+                <span className="font-semibold text-amber-400">{kpis?.signatures?.pending}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-[#7A6850]">{i18n.t('adm.taux_de_succes')}</span>
@@ -247,7 +247,7 @@ export const DashboardTab = ({ kpis, alerts, activities, period, setActiveTab })
               <AlertTriangle className="w-4 h-4 text-red-600" />
               <h3 className="font-semibold text-sm text-red-600">{i18n.t('adm.alertes')}</h3>
             </div>
-            <span className="text-xs text-red-600/60">{i18n.t('adm.alertes_count', { count: alerts.length })}</span>
+            <span className="text-xs text-red-400">{i18n.t('adm.alertes_count', { count: alerts.length })}</span>
           </div>
           <div className="p-4 space-y-3 max-h-[300px] overflow-y-auto">
             {alerts.length > 0 ? (
