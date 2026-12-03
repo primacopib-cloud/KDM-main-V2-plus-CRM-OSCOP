@@ -4370,3 +4370,8 @@ Choix utilisateur : débit UCC RÉEL, mention légale SEULE (prix déjà TTC), v
 - **Package** : /app/cmc_sso_reference/cmc_sso_package.tar.gz — contient sso_centrale.py (module), README.md (guide), INSTRUCTION_AGENT_CMC.md (instruction complète à coller dans l'agent Emergent du job CMC).
 - **Instruction agent CMC** : étapes (1) créer sso_centrale.py, (2) monter le routeur (app.include_router), (3) brancher _current_cmc_user sur l'auth CMC réelle, (4) configurer CENTRALE_TARGET_URL / CMC_ISSUER / CENTRALE_SYNC_SECRET (identique à la Centrale), (5) vérifications sécurité, (6) test du flux. Module complet fourni dans le document.
 - ⚠️ Le secret CENTRALE_SYNC_SECRET côté CMC doit être IDENTIQUE à celui de la Centrale (à transmettre par le responsable, jamais en clair).
+
+## 2026-12-03 — Instruction agent CMC prête à copier
+- **Fichier** : /app/cmc_sso_reference/INSTRUCTION_AGENT_CMC.md (179 lignes) — instruction complète à coller dans l'agent Emergent du job CMC.
+- **Contenu** : (1) créer sso_centrale.py (module complet fourni dans le doc), (2) monter le routeur (app.include_router(sso_centrale_router)), (3) brancher _current_cmc_user sur l'auth CMC réelle, (4) configurer CENTRALE_TARGET_URL / CMC_ISSUER / CENTRALE_SYNC_SECRET (identique à la Centrale), (5) vérifications sécurité, (6) test du flux.
+- **Utilisateur** : ouvrir le job/workspace Emergent de la CMC (cmc.objectifscopoutremer.com), coller le contenu de INSTRUCTION_AGENT_CMC.md dans l'agent, et laisser l'agent intégrer le module.
