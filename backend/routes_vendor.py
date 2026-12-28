@@ -550,7 +550,7 @@ async def get_vendor_orders(vendor_id: str, status: Optional[str] = None, limit:
         query["status"] = status
     
     orders = await db.orders.find(
-        query,
+        {**query, "primacop": {"$exists": False}},
         {"_id": 0}
     ).sort("created_at", -1).limit(limit).to_list(limit)
     

@@ -107,6 +107,7 @@ class ProductCreate(BaseModel):
 
 class ProductResponse(BaseModel):
     """Product response (public)"""
+    primacop_delivery: bool = False
     id: str
     sku: str
     name: str

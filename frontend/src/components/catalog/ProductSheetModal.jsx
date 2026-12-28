@@ -7,6 +7,7 @@ import { tData } from '@/i18n/tData';
 import i18n from '@/i18n';
 import { langKey } from '@/i18n/fmt';
 import { useCatalogPromos, bestPromos } from './ProductPromoBadges';
+import { DeliveryButton } from '../primacop/Delivery';
 
 const eur = (cents) => `${((cents || 0) / 100).toFixed(2).replace('.', ',')} €`;
 
@@ -20,12 +21,12 @@ const fmtLeft = (ms) => {
   return `${m} min`;
 };
 
-export const ProductSheetModal = ({ product, onClose, onAddToCart, cartLoading }) => {
+export const ProductSheetModal = ({ product, onClose, onAddToCart, cartLoading, onDelivery }) => {
   const [idx, setIdx] = useState(0);
   const promos = useCatalogPromos();
   if (!product) return null;
   // Bandeau urgence : promo du produit se terminant dans moins de 24 h
-  const discount = bestPromos(promos, product).discount;
+  const discount = product.primacop_delivery ? null : bestPromos(promos, product).discount;
   const promoLeft = discount?.ends_at ? new Date(discount.ends_at).getTime() - Date.now() : null;
   const showUrgency = promoLeft !== null && promoLeft > 0 && promoLeft < 86400000;
   const imgs = (product.images || []).map((i) => i.url || i).filter(Boolean);
@@ -85,7 +86,7 @@ export const ProductSheetModal = ({ product, onClose, onAddToCart, cartLoading }
             )}
           </div>
           <div className="space-y-3">
-            {product.promo_days_left != null && (
+            {!product.primacop_delivery && product.promo_days_left != null && (
               <div className="w-fit px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 text-black bg-[#D9B35A] shadow-lg animate-pulse"
                 data-testid="product-sheet-promo-countdown">
                 <Timer size={13} />
@@ -94,13 +95,13 @@ export const ProductSheetModal = ({ product, onClose, onAddToCart, cartLoading }
             )}
             {product.price_visible && product.price_ht_cents ? (
               <div data-testid="product-sheet-price">
-                {product.savings_percent ? (
+                {!product.primacop_delivery && product.savings_percent ? (
                   <Badge className="bg-[#D4AF37]/20 text-[#D4AF37] border-0 text-xs mb-1">-{product.savings_percent}%</Badge>
                 ) : null}
                 <p className="text-3xl font-bold text-[#D9B35A]">
                   {eur(product.price_ht_cents)} <span className="text-sm font-normal text-white/50">HT</span>
                 </p>
-                {product.original_price_ht_cents && product.original_price_ht_cents > product.price_ht_cents && (
+                {!product.primacop_delivery && product.original_price_ht_cents && product.original_price_ht_cents > product.price_ht_cents && (
                   <p className="text-base text-white/40 line-through" data-testid="product-sheet-old-price">
                     {eur(product.original_price_ht_cents)}
                   </p>
@@ -142,7 +143,7 @@ export const ProductSheetModal = ({ product, onClose, onAddToCart, cartLoading }
                 ))}
               </div>
             )}
-            {incoterms.length > 0 && (
+            {!product.primacop_delivery && incoterms.length > 0 && (
               <div className="flex flex-wrap items-center gap-1">
                 <span className="text-[10px] uppercase tracking-wide text-white/40">Incoterms :</span>
                 {incoterms.map((c) => (
@@ -150,10 +151,12 @@ export const ProductSheetModal = ({ product, onClose, onAddToCart, cartLoading }
                 ))}
               </div>
             )}
-            {!product.in_stock && (
+            {!product.primacop_delivery && !product.in_stock && (
               <p className="text-xs text-red-400">Rupture de stock sur ce territoire</p>
             )}
-            {onAddToCart && (
+            {product.primacop_delivery ? (
+              <DeliveryButton product={product} onDelivery={onDelivery && ((item) => { onClose(); onDelivery(item); })} />
+            ) : onAddToCart && (
               <Button
                 onClick={() => onAddToCart(product)}
                 disabled={!product.price_visible || !product.in_stock || cartLoading}

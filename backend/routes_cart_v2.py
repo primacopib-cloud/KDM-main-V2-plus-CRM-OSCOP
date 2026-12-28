@@ -51,6 +51,7 @@ def set_cart_database(database):
 from routes_catalog import get_current_user_catalog, get_user_org_context, check_price_access, get_selected_zone, ensure_member_active
 from role_guards import ensure_can_buy
 from stock_reservations import cleanup_expired, available_for_org, reserve_for_cart, release_org_zone
+from primacop.orders_legacy import dedicated, guard_product
 
 # ============== CART ==============
 
@@ -140,6 +141,7 @@ async def add_to_cart(
     product = await db.products.find_one({"id": item.product_id, "status": ProductStatus.ACTIVE.value})
     if not product:
         raise HTTPException(status_code=404, detail="Produit non trouvé")
+    guard_product(product)
     
     # Get price for zone
     zone_price = await db.zone_prices.find_one({
@@ -446,7 +448,7 @@ async def _refresh_cart_items(cart: dict) -> list:
             "zone_code": cart["zone_code"],
             "is_active": True,
         })
-        available = product and product.get("status") == ProductStatus.ACTIVE.value and zone_price
+        available = product and not dedicated(product) and product.get("status") == ProductStatus.ACTIVE.value and zone_price
         if not available:
             if not it.get("unavailable"):
                 it["unavailable"] = True
