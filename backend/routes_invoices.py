@@ -122,6 +122,8 @@ async def generate_invoice_for_order(order_id: str) -> dict:
     order = await db.orders.find_one({"id": order_id})
     if not order:
         raise ValueError(f"Order not found: {order_id}")
+    from primacop.orders_jobs import guard_generic_invoice
+    guard_generic_invoice(order)
     
     # Check if invoice already exists
     existing = await db.invoices.find_one({"order_id": order_id})

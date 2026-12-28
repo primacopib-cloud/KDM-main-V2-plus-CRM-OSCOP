@@ -37,6 +37,7 @@ import { FavoriteButton, useFavorites } from '../components/FavoriteButton';
 import { formatPrice, MIN_INSTALLMENT_CENTS } from '../components/catalog/catalogUtils';
 import { CatalogHeader } from '../components/catalog/CatalogHeader';
 import { ProductsGrid } from '../components/catalog/ProductsGrid';
+import { DeliveryDialog, DeliveryStatus } from '../components/primacop/Delivery';
 import { CatalogFiltersNotices } from '../components/catalog/CatalogFiltersNotices';
 import { CatalogZoneMap } from '../components/catalog/CatalogZoneMap';
 import { CheckoutDialog } from '../components/catalog/CheckoutDialog';
@@ -64,6 +65,8 @@ export default function CatalogPage() {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [sharedSheet, setSharedSheet] = useState(null);
+  const [deliveryProduct, setDeliveryProduct] = useState(null);
+  const deliveryOrder = new URLSearchParams(window.location.search).get('primacop_order');
   const [pickupLocations, setPickupLocations] = useState([]);
   const [zones, setZones] = useState([]);
   const [entitledZones, setEntitledZones] = useState(null);
@@ -325,6 +328,10 @@ export default function CatalogPage() {
       toast.error(i18n.t('catalog.toast_prix_indispo'));
       return;
     }
+    if (product.primacop_delivery) {
+      if (!visitorPreview && product.sale_model === 'PARTNER_DIRECT_SALE') setDeliveryProduct(product);
+      return;
+    }
 
     setCartLoading(true);
     try {
@@ -492,6 +499,9 @@ export default function CatalogPage() {
         )}
 
         {/* Title & Search */}
+        {user && !visitorPreview && deliveryOrder && <DeliveryStatus key={deliveryOrder} orderId={deliveryOrder} />}
+        {user && !visitorPreview && deliveryProduct && <DeliveryDialog key={deliveryProduct.id}
+          product={deliveryProduct} onClose={() => setDeliveryProduct(null)} />}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold mb-1">{i18n.t('catalog.catalogue_kdmarche')}</h1>
@@ -582,6 +592,7 @@ export default function CatalogPage() {
               cart={cart}
               cartLoading={cartLoading}
               handleAddToCart={handleAddToCart}
+              onDelivery={user && !visitorPreview ? setDeliveryProduct : null}
               initialSheetProduct={sharedSheet}
             />
           )}

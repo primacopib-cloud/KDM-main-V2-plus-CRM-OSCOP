@@ -468,6 +468,10 @@ set_connectors_database(db)
 set_auto_sync_database(db)
 set_connectors_routes_database(db)
 app.include_router(connectors_router)
+
+# Activation explicite par configuration, aucune écriture fournisseur au démarrage.
+from primacop.api import attach as attach_primacop
+attach_primacop(app, db)
 from connectors.iabois_sync import set_iabois_sync_database
 set_iabois_sync_database(db)
 from connectors.iabois_quotes import set_iabois_quotes_database

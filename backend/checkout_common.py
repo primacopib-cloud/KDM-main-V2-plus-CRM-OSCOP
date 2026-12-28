@@ -3,6 +3,7 @@ from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 from datetime import datetime, timezone
+from primacop.orders_legacy import guard_generic_order
 import logging
 
 logger = logging.getLogger(__name__)
@@ -89,6 +90,7 @@ async def get_order_with_access_check(order_id: str, user: dict):
     
     if order["org_id"] != membership["org_id"] and not user.get("is_admin"):
         raise HTTPException(status_code=403, detail="Accès non autorisé")
+    guard_generic_order(order)
     
     return order, membership
 

@@ -28,6 +28,8 @@ async def handle_checkout_completed(session: dict):
     if not order:
         logger.warning(f"Order not found: {order_id}")
         return
+    if order.get("primacop"):
+        return  # Seul le rapprochement dédié au bénéficiaire KDMARCHÉ est autorisé.
     
     # Update order
     await db.orders.update_one(
@@ -65,7 +67,7 @@ async def handle_payment_succeeded(intent: dict):
         return
     
     order = await db.orders.find_one({"id": order_id})
-    if not order:
+    if not order or order.get("primacop"):
         return
     
     installment_number = intent.get("metadata", {}).get("installment_number")
@@ -130,7 +132,7 @@ async def handle_payment_failed(intent: dict):
         return
     
     await db.orders.update_one(
-        {"id": order_id},
+        {"id": order_id, "primacop": {"$exists": False}},
         {"$set": {
             "payment_status": "failed",
             "payment_error": intent.get("last_payment_error", {}).get("message"),

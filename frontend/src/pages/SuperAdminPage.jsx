@@ -1,5 +1,5 @@
 import i18n from '@/i18n';
-import { useState, useEffect, useCallback } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { BarChart3, Loader2 } from 'lucide-react';
 import { Tabs, TabsContent } from '../components/ui/tabs';
@@ -76,6 +76,8 @@ import { LicensesPanel } from '../components/superadmin/LicensesPanel';
 import { ApiKeysPanel } from '../components/superadmin/ApiKeysPanel';
 import { ApiSubscriptionsPanel } from '../components/superadmin/ApiSubscriptionsPanel';
 import { AIAgentsPanel } from '../components/superadmin/AIAgentsPanel';
+
+const PrimacopPanel = lazy(() => import('../components/primacop/PrimacopPanel'));
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -180,6 +182,12 @@ export default function SuperAdminPage() {
             <ProductCatalogManager onProductSaved={fetchData} />
             <ProVisitorShowcasePanel />
             <ProductCountriesPanel />
+          </TabsContent>
+
+          <TabsContent value="alibaba">
+            <Suspense fallback={<p role="status">Chargement du module Alibaba…</p>}>
+              <PrimacopPanel />
+            </Suspense>
           </TabsContent>
 
           <TabsContent value="stats">

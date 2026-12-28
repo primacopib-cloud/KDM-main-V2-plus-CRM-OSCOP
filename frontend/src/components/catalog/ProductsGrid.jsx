@@ -16,6 +16,7 @@ import { useCatalogPromos, bestPromos, PromoPriceBlock } from './ProductPromoBad
 import { SaleModelBadge } from './SaleModelBadge';
 import { OscopBuyDialog } from './OscopBuyDialog';
 import { ProductSheetModal } from './ProductSheetModal';
+import { DeliveryButton } from '../primacop/Delivery';
 
 const ProductImageCarousel = ({ product, onZoom }) => {
   const [idx, setIdx] = useState(0);
@@ -150,7 +151,7 @@ const COUNTRY_FLAGS = {
   'COTE-DIVOIRE': 'ci', 'AFRIQUE-DU-SUD': 'za', MADAGASCAR: 'mg', MAURICE: 'mu',
 };
 
-export const ProductsGrid = ({ products, cart, cartLoading, handleAddToCart, initialSheetProduct = null }) => {
+export const ProductsGrid = ({ products, cart, cartLoading, handleAddToCart, initialSheetProduct = null, onDelivery }) => {
   const restockZone = cart?.zone_code || null;
   const [subscribedSet, setSubscribedSet] = useState(new Set());
   useEffect(() => {
@@ -228,14 +229,14 @@ export const ProductsGrid = ({ products, cart, cartLoading, handleAddToCart, ini
                 {tData(product.category_name) || tData('Produit')}
               </Badge>
               {/* Bandeau compte à rebours promotion */}
-              {product.promo_days_left != null && (
+              {!product.primacop_delivery && product.promo_days_left != null && (
                 <div className="w-fit mb-2 px-2 py-1 rounded-md text-[10px] font-bold flex items-center gap-1.5 text-black bg-[#D9B35A] shadow-lg animate-pulse"
                   data-testid={`promo-countdown-${product.sku}`}>
                   <Timer size={11} />
                   Promo — se termine dans {product.promo_days_left} jour{product.promo_days_left > 1 ? 's' : ''}
                 </div>
               )}
-              {(product.countries || []).length > 0 && (
+              {!product.primacop_delivery && (product.countries || []).length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 mb-2" data-testid={`product-countries-${product.sku}`}>
                   <span className="text-[9px] uppercase tracking-wide text-white/40">Disponible :</span>
                   {product.countries.map((c) => COUNTRY_FLAGS[c] && (
@@ -288,7 +289,7 @@ export const ProductsGrid = ({ products, cart, cartLoading, handleAddToCart, ini
                   <BadgeCheck className="w-3 h-3" /> Partenaire vérifié
                 </div>
               )}
-              {product.sale_model === 'OSCOP_DIRECT_RESALE' && product.oscop_price_ht_cents > 0 && (
+              {!product.primacop_delivery && product.sale_model === 'OSCOP_DIRECT_RESALE' && product.oscop_price_ht_cents > 0 && (
                 <Button
                   size="sm"
                   onClick={(e) => { e.stopPropagation(); setOscopBuyProduct(product); }}
@@ -332,7 +333,7 @@ export const ProductsGrid = ({ products, cart, cartLoading, handleAddToCart, ini
               </div>
 
               {/* Incoterms + type de livraison badges */}
-              {((product.incoterms && Object.keys(product.incoterms).length > 0) || product.incoterm || product.delivery_type) && (
+              {!product.primacop_delivery && ((product.incoterms && Object.keys(product.incoterms).length > 0) || product.incoterm || product.delivery_type) && (
                 <div className="flex flex-wrap gap-1 mb-3" data-testid={`product-incoterms-${product.sku}`}>
                   {[...new Set([
                     ...(product.incoterms ? Object.values(product.incoterms).flat() : []),
@@ -355,6 +356,11 @@ export const ProductsGrid = ({ products, cart, cartLoading, handleAddToCart, ini
                 </div>
               )}
               
+              {product.primacop_delivery ? (
+                <div className="mt-auto">
+                  <DeliveryButton product={product} onDelivery={onDelivery} showPrice />
+                </div>
+              ) : <>
               {/* Règlement à Réception Pro / EXW */}
               <div className="flex flex-wrap gap-1 mb-3">
                 {product.rar_eligible ? (
@@ -414,6 +420,7 @@ export const ProductsGrid = ({ products, cart, cartLoading, handleAddToCart, ini
                     : `${product.stock_quantity} unités disponibles sur ce territoire`}
                 </p>
               ) : null}
+              </>}
             </div>
             );
           })}
@@ -430,7 +437,7 @@ export const ProductsGrid = ({ products, cart, cartLoading, handleAddToCart, ini
         {oscopBuyProduct && <OscopBuyDialog product={oscopBuyProduct} onClose={() => setOscopBuyProduct(null)} />}
         {reviewsProduct && <ProductReviewsModal product={reviewsProduct} onClose={() => setReviewsProduct(null)} />}
         {sheetProduct && <ProductSheetModal product={sheetProduct} onClose={() => setSheetProduct(null)}
-          onAddToCart={handleAddToCart} cartLoading={cartLoading} />}
+          onAddToCart={handleAddToCart} onDelivery={onDelivery} cartLoading={cartLoading} />}
         {zoom && <ProductLightbox key={`${zoom.product.id}-${zoom.index}`} zoom={zoom} onClose={() => setZoom(null)} />}
   </>
   );

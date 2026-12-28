@@ -461,6 +461,7 @@ async def _build_product_response(product: dict, zone_code: str, price_visible: 
                                           {"user_id": product["supplier_id"]}]}, {"_id": 0, "id": 1}))
 
     resp = ProductResponse(
+        primacop_delivery=bool(product.get("alibaba_draft_id")),
         id=product["id"],
         sku=product["sku"],
         name=product["name"],

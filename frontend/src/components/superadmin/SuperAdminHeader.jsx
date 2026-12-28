@@ -66,6 +66,7 @@ const TABS = [
   { value: 'dashboard', label: i18n.t('adm.dashboard'), icon: LayoutDashboard },
   { value: 'stats', label: i18n.t('adm.statistiques'), icon: BarChart3 },
   { value: 'catalog', label: i18n.t('adm.catalogue'), icon: Package },
+  { value: 'alibaba', label: 'Alibaba PRIMACOP', icon: Plug },
   { value: 'users', label: i18n.t('adm.utilisateurs'), icon: Users },
   { value: 'roles', label: i18n.t('adm.team_tab'), icon: ShieldCheck },
   { value: 'buyers', label: 'Espace Acheteur', icon: ShoppingBag },
@@ -102,14 +103,14 @@ export const SuperAdminHeader = ({
   const campaignAlerts = useCampaignAlertsCount();
   return (
   <header
-    className="sticky top-0 z-50"
+    className={activeTab === 'alibaba' ? 'relative z-50' : 'sticky top-0 z-50'}
     style={{
       background: 'rgba(30,12,52,0.94)',
       backdropFilter: 'blur(10px)',
       borderBottom: '1px solid rgba(212,175,55,0.32)'
     }}
   >
-    <div className="max-w-[1400px] mx-auto px-5 py-3 flex items-center justify-between">
+    <div className={`max-w-[1400px] mx-auto px-5 py-3 flex items-center justify-between ${activeTab === 'alibaba' ? 'overflow-x-auto' : ''}`}>
       <div className="flex items-center gap-4">
         <HeaderBackButton fallback="/" withLabel={false} />
         <Link to="/" className="flex items-center gap-2">

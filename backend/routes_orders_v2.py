@@ -51,6 +51,7 @@ from routes_catalog import get_current_user_catalog, get_user_org_context, check
 from routes_sale_model import build_roles_snapshot
 from role_guards import ensure_can_buy
 from charte_v33 import lot3_discount_cents
+from primacop.orders_legacy import guard_cart, guard_generic_order
 
 # ============== ORDERS ==============
 
@@ -78,6 +79,7 @@ async def create_order(
     
     if not cart.get("items"):
         raise HTTPException(status_code=400, detail="Panier vide")
+    await guard_cart(db, cart)
     
     zone_code = cart["zone_code"]
     
@@ -338,6 +340,7 @@ async def cancel_order(
         raise HTTPException(status_code=404, detail="Commande non trouvée")
     
     # Can only cancel pending orders
+    guard_generic_order(order)
     if order["status"] not in [OrderStatus.PENDING.value, OrderStatus.CONFIRMED.value]:
         raise HTTPException(status_code=400, detail="Commande ne peut plus être annulée")
     
@@ -370,6 +373,10 @@ async def cancel_order(
 
 async def _build_order_response(order: dict, pickup: dict = None) -> OrderResponse:
     """Build order response"""
+    if order.get("primacop"):
+        # Le suivi dédié publie une projection limitée. L'EXW ne reçoit ni les
+        # instructions du fournisseur, ni le devis privé, ni les coordonnées.
+        order = dict(order, logistics=None, carrier=None, freight_quote=None, installment_plan=None)
     items = [
         OrderItemResponse(
             product_id=i["product_id"],
@@ -386,7 +393,7 @@ async def _build_order_response(order: dict, pickup: dict = None) -> OrderRespon
     
     # Check installment eligibility (>= 5500€ HT)
     MIN_INSTALLMENT_HT_CENTS = 550000
-    installment_eligible = order["subtotal_ht_cents"] >= MIN_INSTALLMENT_HT_CENTS
+    installment_eligible = not order.get("primacop") and order["subtotal_ht_cents"] >= MIN_INSTALLMENT_HT_CENTS
     
     return OrderResponse(
         id=order["id"],
@@ -462,6 +469,7 @@ async def admin_update_order_status(
     order = await db.orders.find_one({"id": order_id})
     if not order:
         raise HTTPException(status_code=404, detail="Commande non trouvée")
+    guard_generic_order(order)
     
     update_data = {
         "status": new_status.value,
